@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="generator" content="ActiveCloudPage v2">
+<title>خياط جميل الهندام للخياطة الرجالية – Active</title>
+<style>
+  :root { --ink:#1d2733; --mut:#5b6775; --line:#dfe5ec; --acc:#1f6feb; --ok:#1a7f37; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  header h1 { margin: 0 0 4px; font-size: 28px; }
+  header p { margin: 0; color: var(--mut); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-top:20px; }
+  .dl { display:inline-block; background:var(--acc); color:#fff; text-decoration:none; padding:12px 22px; border-radius:8px; font-size:18px; font-weight:600; }
+  .dl:focus-visible, button:focus-visible { outline:3px solid #9cc3ff; outline-offset:2px; }
+  ol { padding-inline-start: 22px; margin: 8px 0 0; }
+  li { margin: 6px 0; }
+  .en { direction:ltr; text-align:left; color:var(--mut); font-size:14px; }
+  #join { display:none; }
+  #code { width:100%; direction:ltr; font-family:Consolas, monospace; font-size:13px; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fbfcfd; }
+  button { font: inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .ok { color: var(--ok); }
+  footer { margin-top:28px; color:var(--mut); font-size:13px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>خياط جميل الهندام للخياطة الرجالية</h1>
+    <p>برنامج المحل – Active · muqdar.de</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-dl">
+    <h2 id="h-dl">تحميل البرنامج للويندوز</h2>
+    <p><a class="dl" href="https://github.com/Aalam7866/muqdar/releases/download/app/Active.exe" download>⬇ تحميل Active</a></p>
+    <ol>
+      <li>حمّل الملف وضعه في مجلد ثابت مثل <b>C:\Active</b>.</li>
+      <li>شغّل Active.exe واختر <b>«ربط هذا الجهاز بالمحل»</b>.</li>
+      <li>الصق رمز الربط الذي أرسله لك المالك، واكتب الرقم السري.</li>
+    </ol>
+    <p class="en">Download Active, put it in a fixed folder (e.g. C:\Active), run it, choose “Join this PC to the shop”, paste the join code from the owner and type the PIN.</p>
+  </section>
+
+  <section class="card" id="join" aria-labelledby="h-join">
+    <h2 id="h-join">رمز ربط هذا الجهاز</h2>
+    <p>هذا الرمز خاص بجهاز واحد. انسخه والصقه في Active عند أول تشغيل.</p>
+    <textarea id="code" rows="3" readonly></textarea>
+    <p><button type="button" id="copy">نسخ الرمز</button> <span id="copied" class="ok" role="status"></span></p>
+    <p class="en">This code is for one PC only. Copy it and paste it into Active when it first starts.</p>
+  </section>
+
+  <footer>Active</footer>
+</main>
+<script>
+  // a join link is …/#j=CODE: the code stays in this browser (the part after # is never sent to any server)
+  (function () {
+    var m = /[#&]j=([A-Za-z0-9_\-\.]+)/.exec(location.hash || "");
+    if (!m) return;
+    document.getElementById("join").style.display = "block";
+    var box = document.getElementById("code");
+    box.value = m[1];
+    document.getElementById("copy").onclick = function () {
+      box.select();
+      var done = function () { document.getElementById("copied").textContent = "✔ تم النسخ"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(done, function () { document.execCommand("copy"); done(); });
+      else { document.execCommand("copy"); done(); }
+    };
+  })();
+</script>
+</body>
+</html>
