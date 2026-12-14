@@ -495,6 +495,30 @@
     box.appendChild(g); return box;
   }
   var wait = {};
+  // his own app on his phone: make the link, a new PIN (the old link stops), stop it, copy it
+  function appBar(box, e) {
+    var has = !!e[E.link], bar = el("div", "bar acts"), no = e[E.no], said = el("span", "hint"); said.setAttribute("role", "status");
+    box.appendChild(el("h3", "", T("hisApp"), " ", el("span", has ? "tag g" : "tag", T(has ? "appOn" : "appOff"))));
+    if (has) {
+      bar.appendChild(btn(T("copyLink"), "", function () { var ok = function () { said.textContent = T("copied"); }; if (navigator.clipboard) navigator.clipboard.writeText(e[E.link]).then(ok, function () { said.textContent = e[E.link]; }); else said.textContent = e[E.link]; }));
+      var a = el("a", "btn", T("openIt")); a.href = e[E.link]; a.target = "_blank"; a.rel = "noopener"; bar.appendChild(a);
+    }
+    if (can() && e[E.st] !== "stopped") bar.appendChild(btn(T(has ? "newPin" : "makeApp"), has ? "" : "go", function () { ask(T(has ? "newPin" : "makeApp") + " – " + e[E.name], [{ type: "info", label: T(has ? "newPinHint" : "makeAppHint") }], null, "app", { e: no }, function () { return e[E.name]; }); }));
+    if (can() && has) bar.appendChild(btn(T("stopApp"), "bad", function () { ask(T("stopApp") + " – " + e[E.name], [{ type: "info", label: T("stopAppHint") }], null, "app", { e: no, stop: 1 }, function () { return e[E.name]; }); }));
+    bar.style.marginBottom = "12px"; box.appendChild(bar); box.appendChild(said);
+  }
+  A.appPin = function (no, pin) {
+    var who = function () { return (data().mon ? data().mon.who : []).filter(function (x) { return x[E.no] === no; })[0]; }, e = who(), was = e ? e[E.link] : "", d = dialog("mid", T("hisApp") + (e ? " – " + e[E.name] : "")), bar = el("div", "bar acts"), b = el("p", "pin", ltr(pin)), n = 0;
+    d.appendChild(el("p", "", T("pinIs"))); d.appendChild(b); d.appendChild(hint(T("pinOnce"))); d.appendChild(bar);
+    function draw() {
+      var e = who(), mob = e ? A.mobOf(e[E.ph]) : "", fresh = e && e[E.link] && e[E.link] !== was; bar.textContent = "";
+      if (!fresh) bar.appendChild(hint(T("linkComing"))); else if (mob) bar.appendChild(A.waLink(mob, linkText(e), T("sendLink"))); else bar.appendChild(el("p", "", ltr(e[E.link])));
+      if (mob) bar.appendChild(A.waLink(mob, "PIN: " + pin, T("sendPin")));
+      return fresh;
+    }
+    if (!draw()) var t = setInterval(function () { if (!d.open || ++n > 40) { clearInterval(t); return; } if (draw()) clearInterval(t); else if (n % 3 === 1) A.load(); }, 2000);
+  };
+  function linkText(e) { return e[E.name] + "\n" + data().meta.shop + " – My work / عملي / میرا کام / मेरा काम:\n" + e[E.link] + "\n\nEN: Open in Chrome (iPhone: Safari), type the PIN, then “Install the app”.\nAR: افتح الرابط في Chrome (آيفون: Safari)، اكتب الرقم السري، ثم «تثبيت التطبيق».\nUR: لنک Chrome میں کھولیں، PIN لکھیں، پھر «ایپ انسٹال کریں»۔\nHI: लिंक Chrome में खोलें, PIN लिखें, फिर «ऐप इंस्टॉल करें»।"; }
   SCREENS.team = function (main) {
     var bar = can() ? btn("+ " + T("newEmp"), "go", function () { empForm(null); }) : null;
     main.appendChild(A.title(T("team"), bar, can() ? btn(T("share"), "", function () {
@@ -515,12 +539,12 @@
         row("no2", ltr(String(no))); row("mobile", e[E.ph] && ltr(e[E.ph])); row("also", String(e[E.also] || "").split(",").filter(Boolean).map(K).join("، ")); row("payType", T("pt_" + e[E.pt]) + (e[E.bs] ? " – " + txt(e[E.bs]) : "")); row("nat", e[E.nat]); row("joined", e[E.jd] && show(e[E.jd]));
         if (mob) {
           b.appendChild(A.waLink(mob, "", T("aWhats")));
-          if (e[E.link]) b.appendChild(A.waLink(mob, e[E.name] + "\n" + T("linkText") + "\n" + e[E.link], T("sendLink")));
+          if (e[E.link]) b.appendChild(A.waLink(mob, linkText(e), T("sendLink")));
           b.appendChild(A.waLink(mob, accountText(e, ym), T("sendSlip")));
         }
         b.appendChild(btn(T("printSlip"), "", function () { A.print(e[E.name] + " – " + ym, account(no, ym)); }));
         if (can()) b.appendChild(btn(T("edit"), "", function () { empForm(e); }));
-        i.appendChild(l); i.appendChild(b); if (!e[E.link]) i.appendChild(hint(T("noLink")));
+        i.appendChild(l); i.appendChild(b); appBar(i, e);
         if (e[E.st] !== "stopped") A.workerActs(i, no);
         var two = el("div", "cols"), left = el("div", "", el("h3", "", T("pay") + " " + ym), account(no, ym)), right = el("div", "", el("h3", "", T("attendance")), attGrid(no)); two.appendChild(left); two.appendChild(right); i.appendChild(two);
         var lines = data().mon.lines.filter(function (x) { return x[L.emp] === no; });
@@ -602,7 +626,17 @@
       d.appendChild(b);
       var buys = g.buys.filter(function (y) { return y[B.tex] === x[X.no]; }), os = data().fab.filter(function (y) { return y[F.tex] === x[X.no]; });
       if (buys.length) { d.appendChild(el("h3", "", T("purchases"))); d.appendChild(buyTable(buys)); }
-      if (os.length) { d.appendChild(el("h3", "", T("orders") + " (" + os.length + ")")); d.appendChild(table([[T("orderNo")], [T("custName")], [T("date")], [T("pieces"), 1]], os.slice(0, 40).map(function (y) { var o = A.orderOf(y[F.order]); return [o ? btn("#" + y[F.order], "lk", function () { d.close(); A.openOrder(y[F.order]); }) : ltr("#" + y[F.order]), o ? o[O.name] : "", o ? show(o[O.date]) : "", num(y[F.q])]; }))); }
+      if (os.length) {   // everyone who took this fabric: first those whose thobes are not cut yet
+        var pane = el("div"), only = "nc", open = os.filter(function (y) { var o = A.orderOf(y[F.order]); return o && !o[O.off] && isOpen(o) && o[O.cut] < o[O.pcs]; });
+        var draw = function () {
+          pane.textContent = ""; var a = only === "nc" ? open : os;
+          pane.appendChild(A.chips([["nc", T("notCut2") + " (" + open.length + ")"], ["all", T("all") + " (" + os.length + ")"]], only, function (k) { only = k; draw(); }));
+          if (!a.length) { pane.appendChild(el("p", "empty", T("empty"))); return; }
+          var t2 = table([[T("orderNo")], [T("custName")], [T("mobile")], [T("appt")], [T("pieces"), 1], [K("CUT"), 1]], a.slice(0, 200).map(function (y) { var o = A.orderOf(y[F.order]); return [o ? btn("#" + y[F.order], "lk", function () { d.close(); A.openOrder(y[F.order]); }) : ltr("#" + y[F.order]), o ? o[O.name] : "", o ? ltr(o[O.mob] || "—") : "", o ? show(o[O.appt]) : "", num(y[F.q]), o ? ltr(txt(o[O.cut]) + "/" + txt(o[O.pcs])) : ""]; }), [T("total"), "", "", "", num(sum(a, function (y) { return y[F.q]; })), ""]);
+          pane.appendChild(A.tools(x[X.name], t2)); pane.appendChild(t2);
+        };
+        d.appendChild(el("h3", "", T("tookIt"))); d.appendChild(pane); draw();
+      }
     }
     fill();
   };
@@ -653,6 +687,9 @@
     });
     panel(T("duty"), [[T("shift1"), duty[0] ? ltr(duty[0] + " – " + duty[1]) : "—"], [T("shift2"), duty[2] ? ltr(duty[2] + " – " + duty[3]) : "—"]], function () {
       ask(T("duty"), [{ type: "info", label: T("dutyHint") }].concat([["a", "shift1", "from"], ["b", "shift1", "to"], ["c", "shift2", "from"], ["d", "shift2", "to"]].map(function (x, i) { return { k: x[0], label: T(x[1]) + " – " + T(x[2]), type: "time", value: duty[i] }; })), function (v) { return !!v.a !== !!v.b || !!v.c !== !!v.d ? T("bothTimes") : null; }, "duty", {}, function (v) { return [v.a, v.b, v.c, v.d].filter(Boolean).join(" "); });
+    });
+    if (m.apps) panel(T("workerApp"), [[T("seePay"), T(m.apps[0] ? "yes1" : "no1")], [T("seeNames"), T(m.apps[1] ? "yes1" : "no1")]], function () {
+      ask(T("workerApp"), [{ k: "pay", label: T("seePay"), type: "check", value: !!m.apps[0] }, { k: "names", label: T("seeNames"), type: "check", value: !!m.apps[1] }], null, "apps", {}, function () { return T("workerApp"); });
     });
     main.appendChild(cols); main.appendChild(hint(T("setupHint")));
   };

@@ -6,7 +6,7 @@
   "use strict";
   if (!window.ActiveWords) { setTimeout(function () { location.reload(); }, 60000); return; }   // the new page is still on its way
   var AR = window.ActiveWords.AR, EN = window.ActiveWords.EN;
-  var P = window.ActivePhone({ ns: "adm", par: "a", mark: "M1", src: "adm", onQueue: function (finished) { strip(); if (finished) load(); }, onOut: function () { signOut(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "adm", par: "a", mark: "M1", src: "adm", onQueue: function (finished) { strip(); pins(); if (finished) load(); }, onOut: function () { signOut(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, sum = P.sum, today = P.today, add = P.add, dayOf = P.dayOf, show = P.show;
   var A = window.ActiveAdmin = { P: P };
 
@@ -461,6 +461,27 @@
     bar.appendChild(btn(T("aDed"), "", function () { ask(T("aDed"), [sel(emps()), ym, a, n], good, "ded", {}, says); }));
     main.appendChild(bar);
   }
+  // a worker's new link: the PIN comes back once, with the answer; it is shown here and sent to him in a message of its own (more.js)
+  var shownPins = {};
+  function pins() {
+    P.queue().forEach(function (x) {
+      if (x.k !== "app" || x.st !== "done" || !(x.n > 0) || shownPins[x.id] || !data || !window.ActiveAdmin.appPin) return;
+      shownPins[x.id] = 1; window.ActiveAdmin.appPin(+x.v.e, ("000000" + x.n).slice(-6));
+    });
+  }
+  // who worked on an order: what is saved, and what is in work now
+  function whoDid(main) {
+    var i = el("input"), box = el("div"), t = 0; i.type = "search"; i.inputMode = "numeric"; i.placeholder = T("whoDid"); i.setAttribute("aria-label", T("whoDid")); i.id = "whodid"; i.value = ui.wd || "";
+    function fill() {
+      var no = P.value(i.value); ui.wd = i.value; box.textContent = ""; if (!(no > 0)) return;
+      var o = orderOf(no), rows = data.work.filter(function (x) { return x[W.order] === no; }).sort(function (a, b) { return KINDS.indexOf(a[W.kind]) - KINDS.indexOf(b[W.kind]) || (a[W.day] < b[W.day] ? -1 : 1); }).map(function (x) { return [K(x[W.kind]), empName(x[W.emp]), num(x[W.qty]), show(x[W.day]), el("span", "tag g", T("saved"))]; })
+        .concat((data.meta.now || []).filter(function (x) { return x[N.order] === no; }).map(function (x) { return [K(x[N.kind]), empName(x[N.emp]), num(x[N.qty]), ltr(clock(x[N.at])), el("span", "tag b", T("nowWork"))]; }));
+      if (o) box.appendChild(el("p", "", orderLink(no), " ", el("b", "", o[O.name]), " · ", num(o[O.pcs]), " " + T("pcs")));
+      box.appendChild(rows.length ? table([[T("step")], [T("worker")], [T("pieces"), 1], [T("date")], [""]], rows) : el("p", "empty", T("noWorkOn")));
+    }
+    i.oninput = function () { clearTimeout(t); t = setTimeout(fill, 250); };
+    main.appendChild(el("div", "bar", i)); main.appendChild(box); fill();
+  }
   // what was sent and what the shop said
   function strip() {
     var s = $("strip"); s.textContent = "";
@@ -586,6 +607,7 @@
     if (now.length) main.appendChild(el("h2", "", T("nowWork")));
     now.forEach(function (x) {
       main.appendChild(el("div", "nowjob", el("div", "", el("b", "", empName(x[N.emp])), " – ", orderLink(x[N.order]), " ", ltr("×" + P.txt(x[N.qty])),
+          orderOf(x[N.order]) ? el("div", "", orderOf(x[N.order])[O.name]) : null,
           el("div", "hint", K(x[N.kind]) + (x[N.season] ? " " + T(x[N.season]) : "") + " · " + T("since") + " " + span((Date.now() - Date.parse(x[N.at])) / 60000) + " (", ltr(clock(x[N.at])), ")")),
         can() ? btn(T("free"), "", function () { ask(T("freeAsk"), [{ type: "info", label: empName(x[N.emp]) + " – #" + x[N.order] + " ×" + P.txt(x[N.qty]) }], null, "free", { e: x[N.emp], o: x[N.order], k: x[N.kind], s: x[N.season] }, function () { return empName(x[N.emp]) + " #" + x[N.order]; }); }) : null));
     });
@@ -604,6 +626,7 @@
   function empBranch(id) { var e = data.meta.emps.filter(function (x) { return x[0] === id; })[0] || null, p = e ? null : data.pay.filter(function (x) { return x[S.emp] === id; })[0]; return e ? e[2] : p ? p[S.br] : 0; }
   function workers(main) {
     workerActs(main);
+    whoDid(main);
     nowList(main);
     main.appendChild(el("h2", "", T("doneWork")));
     var r = perOf("work"); main.appendChild(period("work"));
@@ -747,7 +770,7 @@
 
   Object.assign(A, { $: $, T: T, K: K, en: en, data: function () { return data; }, need: need, later: later, waiting: waiting, mine: mine, between: between, isOpen: isOpen, owes: owes, isDebt: isDebt, isLate: isLate, isReady: isReady, isWeek: isWeek, branchOf: branchOf, branchName: branchName, factories: factories, shops: shops,
     homeBranch: homeBranch, empName: empName, empBranch: empBranch, orderOf: orderOf, span: span, seasons: seasons, byDue: byDue, go: go, wide: wide, weekday: weekday, clock: clock, tile: tile, grid: grid, table: table, chips: chips, range: range, perOf: perOf, period: period, select: select, search: search, title: title,
-    print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderTable: orderTable, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
+    load: load, print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderTable: orderTable, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
     payForm: payForm, giveForm: giveForm, moneyActs: moneyActs, ways3: ways3, workerActs: workerActs, plain: plain, finder: finder, payRows: payRows, wayTable: wayTable, nowList: nowList, pivot: pivot, draw: draw, redraw: redraw, mobOf: mobOf, netOf: netOf });
 
   // ---------------------------------------------------------------- start (from more.js, when every screen is there)
