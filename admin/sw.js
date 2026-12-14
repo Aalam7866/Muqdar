@@ -2,7 +2,7 @@
    Only these files; nothing of the shop's data goes through here or is kept here. */
 "use strict";
 var APP = /\/w\/sw\.js$/.test(self.location.pathname) ? "w" : "admin", BOX = "active-" + APP + "-1";
-var FILES = ["./", APP + ".js", "manifest.json", "../app/phone.js", "../app/icon-192.png"].map(function (f) { return new URL(f, self.location.href).href; });
+var FILES = ["./", APP + ".js", "manifest.json", "../app/phone.js", "../app/icon-192.png"].concat(APP === "admin" ? ["words.js", "more.js", "thobe.png"] : []).map(function (f) { return new URL(f, self.location.href).href; });
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
