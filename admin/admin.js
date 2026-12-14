@@ -1,7 +1,7 @@
 /* Active – the owner's page: the shop's orders, money, workers and goods (adm/* of the shop's own Firebase, read with the link's account), and
    the changes he asks for: each goes as a request to the owner's PC, which checks it with Active's rules and saves it (phone.js, PhoneJobs.cs).
    The link: /admin/#a=base64url("M1|project|apiKey|account") – the part after # never goes to a server.
-   words.js = the words, this file = the data, the drawing and the first screens, more.js = the other screens. */
+   words.js = the words, this file = the data, the drawing and the first screens, orders.js = the orders, daily.js = the daily reports, more.js = the other screens. */
 (function () {
   "use strict";
   if (!window.ActiveWords) { setTimeout(function () { location.reload(); }, 60000); return; }   // the new page is still on its way
@@ -78,8 +78,8 @@
 
   // rows as Active sends them (AdminPage.cs, AdminMore.cs)
   var O = A.O = { no: 0, br: 1, date: 2, appt: 3, name: 4, mob: 5, net: 6, paid: 7, pcs: 8, cut: 9, sewn: 10, given: 11, st: 12, off: 13, items: 14, mea: 15, fin: 16, note: 17, sent: 18, cust: 19, prova: 20, pday: 21, pcut: 22, pdone: 23, psent: 24,
-                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40 };
-  var P2 = A.P2 = { no: 0, date: 1, br: 2, order: 3, name: 4, total: 5, cash: 6, card: 7, tr: 8, other: 9, disc: 10, type: 11, note: 12, kind: 13, by: 14, q: 15 };
+                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40, inv: 41 };
+  var P2 = A.P2 = { no: 0, date: 1, br: 2, order: 3, name: 4, total: 5, cash: 6, card: 7, tr: 8, other: 9, disc: 10, type: 11, note: 12, kind: 13, by: 14, q: 15, way: 16 };
   var W = A.W = { day: 0, emp: 1, kind: 2, qty: 3, order: 4, season: 5, min: 6 }, N = A.N = { emp: 0, order: 1, kind: 2, season: 3, qty: 4, at: 5 };
   var S = A.S = { ym: 0, emp: 1, name: 2, br: 3, type: 4, pcs: 5, work: 6, basic: 7, com: 8, bonus: 9, ded: 10, abs: 11, adv: 12, net: 13, paid: 14, left: 15, advLeft: 16, guess: 17 };
   var WAYS = A.WAYS = [["cash", P2.cash], ["card", P2.card], ["transfer", P2.tr], ["otherPay", P2.other]];
@@ -94,7 +94,6 @@
   function isLate(o) { var d = dayOf(o[O.appt]); return isOpen(o) && d.length === 10 && d < today(); }
   function isReady(o) { return isOpen(o) && o[O.pcs] > 0 && o[O.sewn] >= o[O.pcs] && !(data.meta.hingeFirst && o[O.hd] < o[O.hinge]); }
   function isWeek(o) { var d = dayOf(o[O.appt]), t = today(); return isOpen(o) && d >= t && d <= add(t, 7); }
-  var FILTER = { late: isLate, week: isWeek, work: isOpen, ready: isReady, unpaidChip: isDebt, noMeas: function (o) { return isOpen(o) && !o[O.hasM] && !o[O.mea]; }, fitChip: function (o) { return isOpen(o) && o[O.prova] === 1; }, offChip: function (o) { return !!o[O.off]; } };
   function branchOf(id) { return data.meta.branches.filter(function (x) { return String(x[0]) === String(id); })[0]; }
   function branchName(id) { var b = branchOf(id); return b ? b[1] : id; }
   function factories() { return data.meta.branches.filter(function (b) { return b[2] === "factory" && b[4] !== 0; }); }
@@ -111,7 +110,7 @@
   }
   function seasons(rows) { return ["S", "W"].map(function (k) { var q = sum(rows, function (x) { return x[W.season] === k ? x[W.qty] : 0; }); return q ? T(k) + " " + P.txt(q) : ""; }).filter(Boolean).join(" · "); }
   function byDue(x, y) { var i = dayOf(x[O.appt]), j = dayOf(y[O.appt]); return i < j ? -1 : i > j ? 1 : (y[O.prio] || 0) - (x[O.prio] || 0) || x[O.no] - y[O.no]; }
-  function go(tab, chip) { ui.tab = tab; ui.n = 40; if (chip) { ui.chip = chip; ui.q = ""; } document.body.classList.remove("menu"); draw(); window.scrollTo(0, 0); }
+  function go(tab, chip) { ui.tab = tab; ui.n = 40; if (chip) { ui.chip = chip; ui.q = ui.qno = ""; ui.od = null; } document.body.classList.remove("menu"); draw(); window.scrollTo(0, 0); }
   function wide() { return window.innerWidth > 860; }
   function weekday(d, how) { return new Intl.DateTimeFormat(en() ? "en-GB" : "ar-SA-u-ca-gregory", { weekday: how || "long", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z")); }
   function clock(iso) { return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); }
@@ -175,14 +174,19 @@
     return q;
   }
   function title(text) { var h = el("div", "bar", el("h2", "", text)); h.firstChild.style.margin = "0"; h.firstChild.style.flex = "1"; for (var i = 1; i < arguments.length; i++) if (arguments[i]) h.appendChild(arguments[i]); return h; }
+  // columns without a name hold buttons: they are not printed and not in the Excel file
+  function bare(table) {
+    [].forEach.call(table.tHead ? table.tHead.rows[0].cells : [], function (h, i) { if (!h.textContent) [].forEach.call(table.rows, function (r) { if (r.cells[i]) r.cells[i].hidden = true; }); });
+  }
   function print(head, node) {
     var p = $("print"); p.textContent = "";
-    var all = node.cloneNode(true); all.querySelectorAll("input, textarea").forEach(function (x) { x.setAttribute("value", x.value); });
+    var all = node.cloneNode(true); all.querySelectorAll("table").forEach(bare); all.querySelectorAll("input, textarea").forEach(function (x) { x.setAttribute("value", x.value); });
     if (head) p.appendChild(el("h1", "", head)); if (head) p.appendChild(el("p", "", data.meta.shop + " – ", show(today())));
     p.appendChild(all); window.print();
   }
   function csv(name, box) {
-    var rows = [].map.call(box.querySelectorAll("tr"), function (tr) { return [].map.call(tr.children, function (c) { var s = c.textContent.replace(/(\d),(?=\d{3})/g, "$1"); if (/^[=+@\t]|^-(?!\d)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(","); });
+    box = box.cloneNode(true); box.querySelectorAll("table").forEach(bare);   // "2/5" would be a date in Excel
+    var rows = [].map.call(box.querySelectorAll("tr"), function (tr) { return [].filter.call(tr.children, function (c) { return !c.hidden; }).map(function (c) { var s = c.textContent.replace(/(\d),(?=\d{3})/g, "$1").replace(/^([\d.]+)\/([\d.]+)$/, "$1 " + T("ofN") + " $2"); if (/^[=+@\t]|^-(?!\d)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(","); });
     var a = el("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\r\n")], { type: "text/csv" })); a.download = name + "_" + today() + ".csv"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000);
   }
@@ -281,35 +285,11 @@
   }
   function mobOf(v) { return String(v || "").replace(/[^\d+]/g, ""); }
   function stamp(s) { return frag(show(s), " ", ltr(String(s).slice(11, 16))); }
-  function orderIn(o) {
-    var left = owes(o), l = el("dl"), row = function (k, v) { l.appendChild(el("dt", "", T(k))); l.appendChild(el("dd", "", v)); };
-    var mob = mobOf(o[O.mob]), of = function (v, n) { return frag(num(v), " / ", num(n === undefined ? o[O.pcs] : n)); };
-    row("status", data.meta.status[o[O.st]] || "—");
-    row("date", stamp(o[O.date])); row("appt", o[O.appt] ? frag(show(o[O.appt]), " " + weekday(dayOf(o[O.appt]))) : "—");
-    if (mob) { var a = el("a", "", mob); a.href = "tel:" + mob; a.dir = "ltr"; row("mobile", a); }
-    if (data.meta.branches.length > 1) row("branch", branchName(o[O.br]));
-    if (o[O.made]) row("madeAt", frag(branchName(o[O.made]), " ", o[O.fac] ? el("span", "tag a", T(o[O.fac] === "sent" ? "facSent" : "facBack")) : null));
-    row("total", frag(num(o[O.net]), o[O.gift] ? el("span", "tag y", T("gift")) : "")); if (o[O.disc]) row("discount", num(o[O.disc])); row("paid", num(o[O.paid])); row("left", num(left));
-    row("measured", of(o[O.mea])); row("cut", of(o[O.cut])); row("sewn", of(o[O.sewn])); if (o[O.hinge]) row("hinge", of(o[O.hd] || 0, o[O.hinge])); if (o[O.zip]) row("zip", num(o[O.zip])); if (o[O.emw]) row("embroidery", of(o[O.emd], o[O.emw]));
-    row("finished", of(o[O.fin])); row("given", of(o[O.given]));
-    if (o[O.sum] && o[O.win]) row("season", T("S") + " " + P.txt(o[O.sum]) + " · " + T("W") + " " + P.txt(o[O.win]));
-    if (o[O.prova] === 1) row("fitPiece", frag(ltr("×" + (o[O.pq] || 1)), " ", show(o[O.pday]), " ", el("span", "tag " + (o[O.pdone] ? "g" : "a"), T(o[O.pdone] ? "fitDone" : o[O.pcut] ? "fitCut" : "fitWait")), o[O.psent] ? frag(" ✉ ", show(o[O.psent])) : ""));
-    var did = {}, who = el("div");
-    data.work.forEach(function (w) { if (w[W.order] === o[O.no]) { var k = w[W.kind] + "|" + w[W.emp]; (did[k] = did[k] || { kind: w[W.kind], emp: w[W.emp], q: 0, m: 0, d: w[W.day] }).q += w[W.qty]; did[k].m += w[W.min]; } });
-    (data.meta.now || []).forEach(function (w) { if (w[N.order] === o[O.no]) who.appendChild(el("div", "", T("nowWork") + ": " + K(w[N.kind]) + " – " + empName(w[N.emp]) + " ", ltr("×" + P.txt(w[N.qty])), " (" + span((Date.now() - Date.parse(w[N.at])) / 60000) + ")")); });
-    KINDS.concat([""]).forEach(function (k) { Object.keys(did).forEach(function (x) { var w = did[x]; if (w.kind === k || (!k && KINDS.indexOf(w.kind) < 0)) who.appendChild(el("div", "", K(w.kind) + ": " + empName(w.emp) + " ", ltr("×" + P.txt(w.q)), " (", show(w.d), w.m ? " · " + span(w.m) : "", ")")); }); });
-    if (who.children.length) row("byWho", who);
-    if (o[O.sent]) row("readySent", stamp(o[O.sent]));
-    if (o[O.items]) row("items", o[O.items]);
-    if (o[O.note]) row("notes", o[O.note]);
-    if (o[O.by]) row("madeBy", o[O.by]);
-    return el("div", "in", l, A.lines ? A.lines(o) : null, orderActs(o, mob));
-  }
   function orderCard(o) {
     var left = owes(o), d = el("details");
     d.appendChild(el("summary", "", el("span", "", ltr("#" + o[O.no]), " ", el("b", "", o[O.name] || "—")), el("span", "e", stateTag(o)),
       el("span", "m", show(o[O.appt]), " · ", num(o[O.pcs]), " " + T("pcs")), el("span", "e m", left > 0.5 ? frag(T("left") + " ", num(left)) : o[O.off] ? "" : T("done"))));
-    function fill() { if (d.children.length < 2) d.appendChild(orderIn(o)); }
+    function fill() { if (d.children.length < 2) d.appendChild(A.orderIn(o)); }
     // an opened order stays open when the page is drawn again
     if (ui.open === o[O.no]) { fill(); d.open = true; }
     d.addEventListener("toggle", function () { if (d.open) { ui.open = o[O.no]; fill(); } else if (ui.open === o[O.no]) ui.open = 0; });
@@ -325,18 +305,14 @@
   }
   function fillTop() {
     if (!top) return;
-    var o = orderOf(top.no), d = top.d; d.textContent = "";
+    // drawn again while something is typed: the same box, the same place
+    var o = orderOf(top.no), d = top.d, at = d.contains(document.activeElement) ? document.activeElement.name : "", y = d.scrollTop; d.textContent = "";
     d.appendChild(el("div", "head", el("h2", "", ltr("#" + top.no), " " + (o ? o[O.name] : "")), o ? stateTag(o) : null, btn("✕", "x", function () { d.close(); })));
     d.lastChild.lastChild.setAttribute("aria-label", T("close"));
-    d.appendChild(o ? orderIn(o) : el("p", "empty", T("pickOrder")));
+    d.appendChild(o ? A.orderIn(o) : el("p", "empty", T("pickOrder")));
+    d.scrollTop = y; if (at) { var b = d.querySelector('[name="' + at + '"]'); if (b) b.focus(); }
   }
   function orderLink(no) { return btn("#" + no, "lk", function () { openOrder(no); }); }
-  function orderTable(a, click) {
-    var many = data.meta.branches.length > 1;
-    return table([[T("orderNo")], [T("custName")], [T("mobile")], [T("date")], [T("appt")], [T("pcs"), 1], [T("cut"), 1], [T("sewn"), 1], [T("total"), 1], [T("left"), 1], [T("status")]].concat(many ? [[T("branch")]] : []), a.map(function (o) {
-      return [orderLink(o[O.no]), o[O.name] || "—", ltr(o[O.mob]), show(o[O.date]), show(o[O.appt]), num(o[O.pcs]), num(o[O.cut]), num(o[O.sewn]), num(o[O.net]), num(owes(o)), stateTag(o)].concat(many ? [branchName(o[O.br])] : []);
-    }), null, function (i) { (click || openOrder)(a[i][O.no]); });
-  }
 
   // ---------------------------------------------------------------- changes: a small form, then a request to the owner's PC
   function can() { return data && data.meta.edit === 1; }
@@ -384,20 +360,10 @@
         return v.q <= 0 ? T("typeQty") : v.q > rest ? T("onlyLeft", rest) : total(v) > left + 0.01 ? T("tooMuch", P.txt(left)) : left - total(v) > 0.5 && !v.f ? T("owesNow", P.txt(left - total(v))) : null; },
       "deliver", { o: o[O.no] }, function (v) { return "×" + v.q + (v.c !== undefined && total(v) > 0 ? " + " + P.txt(total(v)) : ""); });
   }
-  function orderActs(o, mob) {
-    var b = el("div", "bar acts"), no = o[O.no], tag = "#" + no, left = owes(o), pcs = o[O.pcs];
-    if (mob) {
-      var wa = data.meta.wa;
-      b.appendChild(waLink(mob, "", T("aWhats")));
-      if (wa && !o[O.off]) {
-        if (isReady(o)) b.appendChild(waSend(o, "ready"));
-        if (left > 0.5) b.appendChild(waSend(o, "due"));
-        if (wa.sample && o[O.prova] === 1 && o[O.pdone] && isOpen(o)) { b.appendChild(waSend(o, "sample")); b.appendChild(waSend(o, "feedback")); }
-        if (wa.delay && isOpen(o) && !isReady(o) && dayOf(o[O.appt]) >= today()) b.appendChild(waSend(o, "delay"));
-      }
-    }
+  /* the buttons under an order; paying, delivering, WhatsApp, the day and the fitting piece have their own boxes above (orders.js) */
+  function orderActs(o) {
+    var b = el("div", "bar acts"), no = o[O.no], tag = "#" + no, pcs = o[O.pcs];
     if (can() && !o[O.off]) {
-      if (left > 0.5) b.appendChild(btn(T("aPay"), "", function () { payForm(o); }));
       if (isOpen(o)) {
         b.appendChild(btn(T("aStep"), "", function () {
           var st = [[2, "measured", O.mea], [3, "cut", O.cut], [4, "sewn", O.sewn], [7, "finished", O.fin]].filter(function (x) { return pcs - o[x[2]] > 0; });
@@ -407,9 +373,7 @@
             function (v) { var x = st.filter(function (y) { return String(y[0]) === v.s; })[0]; return !x || v.q <= 0 ? T("typeQty") : v.q > pcs - o[x[2]] ? T("onlyLeft", pcs - o[x[2]]) : null; },
             "step", { o: no }, function (v) { return T(st.filter(function (y) { return String(y[0]) === v.s; })[0][1]) + " ×" + v.q; });
         }));
-        b.appendChild(btn(T("aDeliver"), "", function () { giveForm(o); }));
       }
-      b.appendChild(btn(T("aDue"), "", function () { ask(T("aDue") + " " + tag, [{ k: "d", label: T("appt"), type: "date", value: dayOf(o[O.appt]) }], function (v) { return v.d.length === 10 ? null : T("badNumber"); }, "due", { o: no }, function (v) { return v.d; }); }));
       b.appendChild(btn(T("aCust"), "", function () {
         ask(T("aCust") + " " + tag, [{ k: "name", label: T("custName"), type: "text", value: o[O.name] }, { k: "mob", label: T("mobile"), type: "text", value: o[O.mob] }, { k: "f", label: T("sameMobile"), type: "check" }],
           function (v) { v.mob = P.digits(v.mob); return v.name ? null : T("typeName"); }, "cust", { o: no }, function (v) { return v.name + " " + v.mob; });
@@ -503,32 +467,6 @@
       if (dig.length >= 4) for (var i = 2; i < arguments.length; i++) if (String(arguments[i] || "").replace(/\D/g, "").indexOf(dig) >= 0) return true;
       return false;
     };
-  }
-  function orders(main) {
-    var list = el("div"), bar = el("div", "bar", search("q", T("search"), fill));
-    if (can()) bar.appendChild(btn("+ " + T("newOrder"), "go", function () { go("new"); }));
-    main.appendChild(bar);
-    main.appendChild(chips(["every", "late", "week", "work", "ready", "unpaidChip", "noMeas", "fitChip", "offChip"], ui.chip, function (k) { ui.chip = k; ui.n = 40; draw(); }));
-    var when = ui.when || "", days = el("div", "bar", select([["", T("anyDay")], ["date", T("byDate")], ["appt", T("byAppt")]], when, function (v) { ui.when = v; ui.n = 40; draw(); }, T("byDate")));
-    main.appendChild(days);
-    if (when) { perOf("orders", "month"); main.appendChild(period("orders", when === "appt" ? ["today", "next7", "month"] : ["today", "yesterday", "d7", "month", "last"])); }
-    main.appendChild(list);
-    function fill() {
-      var f = finder(ui.q), a = mine(data.orders, O.br);
-      if (f) a = a.filter(function (o) { return f(o[O.no], o[O.name], o[O.mob]); });
-      if (FILTER[ui.chip]) a = a.filter(FILTER[ui.chip]);
-      if (when) a = between(a, O[when], perOf("orders"));
-      if (ui.chip === "late" || ui.chip === "week" || when === "appt") a = a.slice().sort(byDue);
-      list.textContent = "";
-      if (!a.length) { list.appendChild(el("p", "empty", T("empty"))); return; }
-      var live = a.filter(function (o) { return !o[O.off]; });
-      list.appendChild(el("p", "hint", T("found", a.length), " · ", pcsOf(live), " · " + T("total") + " ", num(sum(live, netOf)), " · " + T("left") + " ", num(sum(live, owes))));
-      var some = a.slice(0, wide() ? ui.n * 2 : ui.n), box;
-      if (wide()) { box = orderTable(some); list.appendChild(tools(T("orders"), box)); list.appendChild(box); }
-      else some.forEach(function (o) { list.appendChild(orderCard(o)); });
-      if (a.length > some.length) list.appendChild(btn(T("more"), "", function () { ui.n += 60; fill(); }));
-    }
-    fill();
   }
 
   // the open orders by delivery day: the late ones, then day by day; a day opens to its orders
@@ -712,7 +650,7 @@
   };
   function icon(k) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[k] || ICON.orders); s.appendChild(p); return s; }
   var GROUPS = A.GROUPS = [["gShop", ["home", "today", "orders", "new", "plan", "cust", "alts", "msgs"]], ["gMoney", ["till", "money", "daily", "reports"]], ["gWork", ["workers", "team", "log", "board"]], ["gGoods", ["fabrics", "sellers"]], ["gSet", ["branches", "setup"]]];
-  var SCREENS = A.SCREENS = { home: home, orders: orders, plan: plan, money: money, workers: workers };
+  var SCREENS = A.SCREENS = { home: home, plan: plan, money: money, workers: workers };
   function navBtn(k) { var b = btn("", "", function () { go(k); }); b.setAttribute("data-k", k); b.setAttribute("aria-selected", String(ui.tab === k)); b.appendChild(icon(k)); b.appendChild(el("span", "", T(k))); return b; }
 
   function freshLine() {
@@ -751,7 +689,7 @@
     });
     (can() ? ["home", "orders", "new", "till"] : ["home", "orders", "plan", "money"]).forEach(function (k) { if (SCREENS[k]) tabs.appendChild(navBtn(k)); });
     var more = btn("", "", function () { document.body.classList.toggle("menu"); }); more.appendChild(icon("menu")); more.appendChild(el("span", "", T("menuAll"))); more.setAttribute("aria-selected", String(["home", "orders", "new", "till"].indexOf(ui.tab) < 0)); tabs.appendChild(more);
-    fillTop();
+    fillTop(); if (A.remind) A.remind();
     // a form being filled in stays as it is
     if (data && SCREENS[ui.tab].hold && main.getAttribute("data-on") === ui.tab + lang) return;
     main.textContent = ""; main.removeAttribute("data-on");
@@ -760,7 +698,7 @@
   }
   function redraw() { $("main").removeAttribute("data-on"); draw(); }
   function login(msg) {
-    $("app").hidden = true; $("main").textContent = ""; $("login").hidden = false; document.querySelectorAll("dialog").forEach(function (d) { d.remove(); });
+    $("app").hidden = $("rask").hidden = true; $("main").textContent = ""; $("login").hidden = false; document.querySelectorAll("dialog").forEach(function (d) { d.remove(); });
     words();
     $("lerr").hidden = !msg; $("lerr").textContent = msg || "";
     $("lform").hidden = $("lhint").hidden = !P.cfg;
@@ -770,7 +708,7 @@
 
   Object.assign(A, { $: $, T: T, K: K, en: en, data: function () { return data; }, need: need, later: later, waiting: waiting, mine: mine, between: between, isOpen: isOpen, owes: owes, isDebt: isDebt, isLate: isLate, isReady: isReady, isWeek: isWeek, branchOf: branchOf, branchName: branchName, factories: factories, shops: shops,
     homeBranch: homeBranch, empName: empName, empBranch: empBranch, orderOf: orderOf, span: span, seasons: seasons, byDue: byDue, go: go, wide: wide, weekday: weekday, clock: clock, tile: tile, grid: grid, table: table, chips: chips, range: range, perOf: perOf, period: period, select: select, search: search, title: title,
-    load: load, print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderTable: orderTable, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
+    load: load, print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderActs: orderActs, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
     payForm: payForm, giveForm: giveForm, moneyActs: moneyActs, ways3: ways3, workerActs: workerActs, plain: plain, finder: finder, payRows: payRows, wayTable: wayTable, nowList: nowList, pivot: pivot, draw: draw, redraw: redraw, mobOf: mobOf, netOf: netOf });
 
   // ---------------------------------------------------------------- start (from more.js, when every screen is there)

@@ -1,4 +1,4 @@
-/* Active – the owner's page, the other screens: today, new order, measurements, customers, alterations, WhatsApp, cashier, daily report, reports,
+/* Active – the owner's page, the other screens: today, new order, measurements, customers, alterations, WhatsApp, cashier, reports,
    workers, work log, production, fabrics and stock, sellers, branches, settings. What they share is in admin.js (window.ActiveAdmin). */
 (function () {
   "use strict";
@@ -171,6 +171,10 @@
       b.appendChild(table([[T("fabric"), "t"], [T("pieces"), 1], [T("priceEach"), 1], [T("season")]], a.map(function (x) { var z = tex(x[F.tex]); return [frag(z ? z[X.name] : x[F.model] || "—", z && x[F.model] ? " – " + x[F.model] : ""), num(x[F.q]), num(x[F.price]), season(x[F.s])]; }))); return b;
     });
   };
+  A.fabsOf = function (o) {   // the order's fabrics of the shop, for the fitting piece
+    if (!data().fab || !data().goods) return [];
+    return data().fab.filter(function (x) { return x[F.order] === o[O.no] && x[F.tex]; }).map(function (x) { var z = tex(x[F.tex]); return [String(x[F.tex]), z ? z[X.name] : x[F.tex]]; }).filter(function (x, i, a) { return a.map(function (y) { return y[0]; }).indexOf(x[0]) === i; });
+  };
   function slip(o) {
     when(["fab", "goods"], function () {
       var co = data().meta.co || {}, b = A.branchOf(o[O.br]) || [], s = el("div", "slip"), row = function (k, v) { return el("div", "hb", el("span", "", k), el("b", "", v)); };
@@ -187,14 +191,6 @@
     b.appendChild(btn(T("measures"), "", function () { sheet(o); }));
     b.appendChild(btn(T("print"), "", function () { slip(o); }));
     if (!can() || o[O.off]) return;
-    if (isOpen(o)) b.appendChild(btn(T("fitPiece"), "", function () {
-      when(["fab", "goods"], function () {
-        var fabs = data().fab.filter(function (x) { return x[F.order] === no && x[F.tex]; }).map(function (x) { var z = tex(x[F.tex]); return [String(x[F.tex]), z ? z[X.name] : x[F.tex]]; }), st = o[O.prova] === 1;
-        ask(T("fitPiece") + tag, [{ k: "a", label: T("step"), type: "select", options: [["", T("fitSet")]].concat(st && !o[O.pcut] ? [["cut", T("fitCut")]] : [], st && !o[O.pdone] ? [["done", T("fitDone")]] : [], st ? [["off", T("fitOff")]] : []) },
-          { k: "d", label: T("fitDay"), type: "date", value: dayOf(o[O.pday]) || add(today(), 3) }, { k: "q", label: T("pieces"), type: "int", value: o[O.pq] || 1 }, { k: "t", label: T("fabric"), type: "select", value: String(o[O.ptex] || ""), options: [["", "—"]].concat(fabs) }],
-          function (v) { return !v.a && (v.d.length !== 10 || v.q < 1 || v.q > Math.max(1, o[O.pcs])) ? T("badNumber") : null; }, "fit", { o: no }, function (v) { return v.a ? T(v.a === "off" ? "fitOff" : v.a === "cut" ? "fitCut" : "fitDone") : "×" + v.q + " " + v.d; });
-      });
-    }));
     if (isOpen(o) && A.factories().length) b.appendChild(btn(T("madeAt"), "", function () {
       ask(T("madeAt") + tag, [{ k: "f", label: T("madeAt"), type: "select", value: String(o[O.made] || ""), options: [["", T("ownShop")]].concat(A.factories().map(function (x) { return [String(x[0]), x[1]]; })) }], null, "made", { o: no }, function (v) { return v.f ? A.branchName(v.f) : T("ownShop"); });
     }));
@@ -386,8 +382,8 @@
     fill();
   };
 
-  // ---------------------------------------------------------------- the day book
-  SCREENS.daily = function (main) {
+  // ---------------------------------------------------------------- the money of a day or longer (one of the daily reports: daily.js)
+  A.moneyDay = function (main) {
     var r = A.perOf("daily"); main.appendChild(A.period("daily"));
     var a = between(mine(data().pays, P2.br), P2.date, r), s = A.sums(a), got = function (k) { return s.r.filter(function (x) { return x[P2.kind] === k; }); }, tot = function (x) { return x[P2.total]; };
     var back = got("RETURN"), os = between(mine(data().orders, O.br), O.date, r).filter(function (o) { return !o[O.off]; });
