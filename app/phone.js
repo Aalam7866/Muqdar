@@ -44,7 +44,7 @@ window.ActivePhone = function (o) {
   P.show = function (day) { day = P.dayOf(day); return day.length === 10 ? P.ltr(day.slice(8) + "-" + day.slice(5, 7) + "-" + day.slice(0, 4)) : P.ltr("—"); };
 
   // ---------------------------------------------------------------- a small form on top of the page
-  /* fields: {k, label, type: num | int | text | area | date | select | check | info, value, options: [[v, text]]}; check(out) = null or what is wrong */
+  /* fields: {k, label, type: num | int | text | area | date | time | select | list (type to search in options) | check | info, value, options: [[v, text]]}; check(out) = null or what is wrong */
   P.ask = function (title, fields, words, check, done) {
     var d = el("dialog"), f = el("form"), boxes = {}, err = el("p", "err"), n = 0;
     function shut() { if (d.open && d.close) d.close(); d.remove(); }
@@ -57,10 +57,14 @@ window.ActivePhone = function (o) {
       if (x.type === "select") { x.options.forEach(function (y) { var p = el("option", "", y[1]); p.value = y[0]; b.appendChild(p); }); if (x.value != null) b.value = x.value; }
       else if (x.type === "check") { b.type = "checkbox"; b.checked = !!x.value; }
       else {
-        if (x.type === "date") b.type = "date"; else if (x.type !== "area") b.type = "text";
+        if (x.type === "date" || x.type === "time") b.type = x.type; else if (x.type !== "area") b.type = "text";
+        if (x.type === "list") {
+          var dl = el("datalist"); dl.id = b.id + "l"; b.setAttribute("list", dl.id); b.autocomplete = "off"; f.appendChild(dl);
+          x.options.forEach(function (y) { var p = el("option"); p.value = y[1]; dl.appendChild(p); });
+        }
         if (x.type === "num" || x.type === "int") { b.inputMode = x.type === "int" ? "numeric" : "decimal"; b.dir = "ltr"; b.autocomplete = "off"; }
         if (x.type === "area") b.rows = 3;
-        if (x.value != null) b.value = x.value;
+        if (x.value != null) b.value = x.type === "list" ? (x.options.filter(function (y) { return String(y[0]) === String(x.value); })[0] || ["", ""])[1] : x.value;
       }
       boxes[x.k] = [b, x];
       if (x.type === "check") { l.appendChild(b); l.appendChild(el("span", "", x.label)); f.appendChild(l); }
@@ -75,6 +79,7 @@ window.ActivePhone = function (o) {
       Object.keys(boxes).forEach(function (k) {
         var b = boxes[k][0], t = boxes[k][1].type;
         if (t === "num" || t === "int") { out[k] = P.value(b.value); if (isNaN(out[k]) || (t === "int" && out[k] % 1)) bad = words.number; }
+        else if (t === "list") { var z = P.digits(b.value).trim(), hit = boxes[k][1].options.filter(function (y) { return y[1] === b.value.trim() || String(y[0]) === z; })[0]; out[k] = hit ? String(hit[0]) : ""; if (z && !hit) bad = words.pick || words.number; }
         else out[k] = t === "check" ? (b.checked ? 1 : 0) : b.value.trim();
       });
       bad = bad || (check ? check(out) : null);
