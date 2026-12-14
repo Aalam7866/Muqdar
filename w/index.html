@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="generator" content="ActiveCloudPage worker">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1d4f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My work">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="apple-touch-icon" href="../app/icon-192.png">
+<title>Active – My work</title>
+<style>
+  :root { --ink:#16283a; --mut:#55677a; --line:#d5dee7; --blue:#1d4f86; --blue2:#e4edf6; --bg:#f1f5f8; --red:#a3262a; --redbg:#fbeaea; --green:#1c6b3a; --greenbg:#e6f3ea; --amber:#7a5200; --amberbg:#fdf2d9; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font:18px/1.5 "Segoe UI", "Noto Sans", "Noto Nastaliq Urdu", Tahoma, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  button, input, select { font:inherit; color:inherit; }
+  button { min-height:48px; border:1px solid var(--line); border-radius:10px; background:#fff; padding:6px 16px; cursor:pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #f5b83d; outline-offset:1px; }
+  input, select { min-height:48px; border:1px solid #aebccb; border-radius:10px; background:#fff; padding:6px 12px; max-width:100%; }
+  [hidden] { display:none !important; }
+  header { background:var(--blue); color:#fff; padding:12px 14px; }
+  .top { max-width:620px; margin:0 auto; display:flex; gap:10px; align-items:center; }
+  .top div { flex:1; min-width:0; } .top h1 { font-size:21px; margin:0; overflow-wrap:anywhere; } .top p { margin:0; font-size:15px; color:#d3e2f1; }
+  #fresh { max-width:620px; margin:4px auto 0; font-size:14px; color:#d3e2f1; } #fresh.old { color:#ffdf9c; font-weight:600; }
+  header select { color:var(--ink); }
+  main { max-width:620px; margin:0 auto; padding:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:18px; margin:0 0 8px; }
+  label.f { display:block; margin:12px 0 4px; } label.k { display:flex; gap:10px; align-items:center; min-height:48px; margin-top:6px; } label.k input { width:24px; height:24px; min-height:0; }
+  #no { width:100%; font-size:30px; font-weight:700; text-align:center; direction:ltr; }
+  #scan { width:100%; margin-top:8px; background:var(--blue2); } #had { margin:0; } h2.gap { margin-top:16px; }
+  .item { display:flex; flex-wrap:wrap; gap:2px 10px; align-items:center; width:100%; text-align:start; margin-bottom:8px; padding:6px 10px; } .item b { min-width:58px; } .item > span { flex:1 1 60px; } bdi { white-space:nowrap; } .item .due { flex:0 1 auto; text-align:end; color:var(--mut); font-size:15px; } .item .late { color:var(--red); font-weight:600; }
+  .tag { display:inline-block; border-radius:6px; padding:0 8px; margin-inline-start:6px; font-size:14px; background:var(--amberbg); color:var(--amber); }
+  .tag.new { background:var(--greenbg); color:var(--green); } .bar { display:flex; flex-wrap:wrap; gap:8px; } main > .bar { margin-bottom:14px; } #season { margin-top:10px; } #season button { flex:1; }
+  .chip[aria-pressed=true] { background:var(--blue); border-color:var(--blue); color:#fff; } button:disabled { opacity:.5; cursor:default; }
+  #start { width:100%; margin-top:10px; border-color:var(--blue); color:var(--blue); font-weight:600; }
+  #going { border-color:var(--blue); } .now { border-top:1px solid var(--line); padding:10px 0; } .now .acts { display:flex; gap:8px; margin-top:8px; } .now .acts button { flex:1; } .now .done { background:var(--green); border-color:var(--green); color:#fff; font-weight:600; }
+  .cam video { width:100%; max-height:60vh; background:#000; border-radius:10px; }
+  .qty { display:flex; gap:8px; direction:ltr; } .qty input { flex:1; min-width:0; font-size:30px; font-weight:700; text-align:center; } .qty button { min-width:64px; font-size:26px; line-height:1; background:var(--blue2); }
+  #left { min-height:27px; margin:6px 0 0; font-weight:600; } #left.bad { color:var(--red); } #left.ok { color:var(--green); }
+  .go { width:100%; margin-top:16px; min-height:58px; font-size:21px; font-weight:700; background:var(--blue); border-color:var(--blue); color:#fff; }
+  .m { color:var(--mut); font-size:15px; } .big { font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .row { display:flex; gap:10px; align-items:center; border-top:1px solid var(--line); padding:6px 0; } .row b { flex:1; } .row button { min-height:44px; font-size:15px; padding:4px 10px; color:var(--red); }
+  details { border-top:1px solid var(--line); } summary { min-height:48px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; list-style:none; } summary::-webkit-details-marker { display:none; } summary::after { content:"▾"; color:var(--mut); margin-inline-start:8px; } summary span { flex:1; } details[open] summary::after { content:"▴"; }
+  .wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; } th, td { text-align:start; padding:7px 8px; border-bottom:1px solid var(--line); } th { font-size:14px; color:var(--mut); font-weight:600; } td.n, th.n { text-align:end; font-variant-numeric:tabular-nums; } tr:last-child td { border-bottom:0; }
+  .job { max-width:620px; margin:0 auto; display:flex; gap:8px; align-items:center; justify-content:space-between; padding:4px 14px; min-height:44px; background:var(--amberbg); color:var(--amber); border-bottom:1px solid var(--line); }
+  .job span { overflow-wrap:anywhere; } .job.done { background:var(--greenbg); color:var(--green); } .job.no { background:var(--redbg); color:var(--red); font-weight:600; }
+  button.x { border-color:transparent; background:transparent; min-width:44px; padding:0; color:inherit; }
+  #login { max-width:400px; margin:6vh auto 0; padding:14px; } #login .card { padding:22px; } #login h1 { font-size:23px; margin:0 0 8px; }
+  #pin { width:100%; font-size:32px; letter-spacing:8px; text-align:center; direction:ltr; }
+  .err { color:var(--red); background:var(--redbg); border-radius:10px; padding:10px 14px; margin:12px 0 0; }
+  .foot { display:flex; flex-wrap:wrap; gap:8px; }
+  dialog input:not([type=checkbox]), dialog select, dialog textarea { width:100%; }
+  dialog { border:0; border-radius:14px; padding:18px; width:min(420px, calc(100vw - 24px)); color:var(--ink); } dialog::backdrop { background:#10202480; } dialog .bar { display:flex; gap:8px; } dialog .bar button { margin-top:12px; } dialog .go { width:auto; flex:1; min-height:48px; font-size:18px; }
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <div class="card">
+    <h1 id="ltitle"></h1>
+    <form id="lform">
+      <label class="f" for="pin" id="lpin"></label>
+      <input type="text" name="username" id="lname" autocomplete="username" hidden>
+      <input type="password" id="pin" name="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required>
+      <button type="submit" class="go" id="lgo"></button>
+    </form>
+    <p class="err" id="lerr" role="alert" hidden></p>
+  </div>
+  <div class="foot"><select class="lang" aria-label="Language / اللغة"></select></div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="top"><div><h1 id="name"></h1><p id="kind"></p></div><select class="lang" aria-label="Language / اللغة"></select></div>
+    <div id="fresh" role="status"></div>
+  </header>
+  <div id="strip" aria-live="polite"></div>
+  <main>
+    <div class="bar" id="kinds" hidden></div>
+    <section class="card" id="going" hidden></section>
+    <form class="card" id="add" novalidate>
+      <label class="f" for="no" id="tno"></label>
+      <input type="text" id="no" inputmode="numeric" autocomplete="off" maxlength="9">
+      <button type="button" id="scan" hidden></button>
+      <p id="left" role="status"></p>
+      <p class="m" id="had"></p>
+      <div class="bar" id="season" hidden></div>
+      <label class="f" for="qty" id="tqty"></label>
+      <div class="qty"><button type="button" id="less" aria-label="−">−</button><input type="text" id="qty" inputmode="decimal" autocomplete="off" maxlength="6"><button type="button" id="more" aria-label="+">+</button></div>
+      <div id="daybox" hidden><label class="f" for="day" id="tday"></label><input type="date" id="day"></div>
+      <label class="k" id="fitbox" hidden><input type="checkbox" id="fit"> <span id="tfit"></span></label>
+      <button type="submit" class="go" id="save"></button>
+      <button type="button" id="start" hidden></button>
+    </form>
+    <section class="card" id="todo" hidden></section>
+    <div id="mine"></div>
+    <div class="foot"><button type="button" id="install" hidden></button><button type="button" id="bell"></button><button type="button" id="reload"></button><button type="button" id="out"></button></div>
+    <p class="m" id="how" role="status"></p>
+  </main>
+</div>
+<script src="../app/phone.js"></script>
+<script src="w.js"></script>
+</body>
+</html>
