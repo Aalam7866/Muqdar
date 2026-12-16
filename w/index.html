@@ -7,36 +7,37 @@
 <meta name="referrer" content="no-referrer">
 <meta name="generator" content="ActiveCloudPage worker">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#16213a">
+<meta name="theme-color" content="#cfe4ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My work">
 <link rel="icon" href="../app/icon-192.png">
 <link rel="apple-touch-icon" href="../app/icon-192.png">
 <title>Active – My work</title>
 <style>
-  :root { --ink:#16213a; --mut:#5b6273; --line:#dedfd9; --blue:#16213a; --blue2:#f4ead6; --gold:#b5862b; --bg:#f4f5f2; --red:#a3262a; --redbg:#fbeaea; --green:#1c6b3a; --greenbg:#e6f3ea; --amber:#7a5200; --amberbg:#fdf2d9; }
+  /* the same light colours as the owner's page (admin.html) */
+  :root { --ink:#16303f; --mut:#4f6a79; --line:#d3e3ec; --blue:#1a6a91; --blue2:#dcecf5; --gold:#2a86b0; --bg:#f2f8fb; --red:#b02f3a; --redbg:#fde5e7; --green:#1f6e49; --greenbg:#dff3e6; --amber:#7a5200; --amberbg:#ffecd6; color-scheme:light; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; font:18px/1.5 "Segoe UI", "Noto Sans", "Noto Nastaliq Urdu", Tahoma, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
   button, input, select { font:inherit; color:inherit; }
   button { min-height:48px; border:1px solid var(--line); border-radius:10px; background:#fff; padding:6px 16px; cursor:pointer; }
-  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #f5b83d; outline-offset:1px; }
-  input, select { min-height:48px; border:1px solid #aebccb; border-radius:10px; background:#fff; padding:6px 12px; max-width:100%; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #2a86b0; outline-offset:1px; }
+  input, select { min-height:48px; border:1px solid #94b5c6; border-radius:10px; background:#fff; padding:6px 12px; max-width:100%; }
   [hidden] { display:none !important; }
-  header { background:var(--blue); color:#fff; padding:12px 14px 18px; border-bottom:6px solid transparent; border-image:repeating-linear-gradient(135deg,#b5862b 0 8px,#8e2f2f 8px 16px,#16213a 16px 24px) 6; }
-  .av { flex:none !important; width:48px; height:48px; border-radius:50%; background:var(--gold); color:#fff; font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  header { background:#cfe4ef; color:#0d3349; padding:12px 14px 18px; border-bottom:6px solid transparent; border-image:repeating-linear-gradient(135deg,#6aa9c8 0 8px,#ffe0c0 8px 16px,#ffc0c0 16px 24px) 6; }
+  .av { flex:none !important; width:48px; height:48px; border-radius:50%; background:var(--blue); color:#fff; font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center; }
   nav { max-width:620px; margin:0 auto; display:flex; gap:6px; padding:10px 14px 0; } nav button { flex:1; padding:6px 4px; font-weight:600; border-radius:12px; } nav button[aria-selected=true] { background:var(--blue); color:#fff; border-color:var(--blue); }
   #sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px; } #sum > div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center; } #sum b { display:block; font-size:21px; font-variant-numeric:tabular-nums; } #sum span { font-size:14px; color:var(--mut); } #sum .get b { color:var(--green); }
-  .goal { background:#fff8e6; border-color:#eedcae; } .goal p { margin:0 0 8px; font-weight:600; } .track { height:10px; border-radius:99px; background:#efe3c4; overflow:hidden; } .track i { display:block; height:100%; background:var(--gold); }
-  .pill { display:inline-block; border-radius:99px; padding:1px 10px; margin:4px 0 0; margin-inline-end:6px; font-size:14px; background:#fdf2d9; color:#6b4a00; } .pill.W { background:#e6eef8; color:#23476f; }
+  .goal { background:#fff3e6; border-color:#ffe0c0; } .goal p { margin:0 0 8px; font-weight:600; } .track { height:10px; border-radius:99px; background:#ffe0c0; overflow:hidden; } .track i { display:block; height:100%; background:var(--gold); }
+  .pill { display:inline-block; border-radius:99px; padding:1px 10px; margin:4px 0 0; margin-inline-end:6px; font-size:14px; background:#ffecd6; color:#6b4a00; } .pill.W { background:#dcecf5; color:#1b4f70; }
   .prog { font-size:15px; margin-top:4px; } .prog b { font-weight:600; color:var(--amber); } .prog b.full { color:var(--green); }
-  #about { background:#fbfbf9; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; } #about p { margin:0; } .why { margin-top:6px !important; color:var(--amber); font-weight:600; }
+  #about { background:#f7fbfd; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; } #about p { margin:0; } .why { margin-top:6px !important; color:var(--amber); font-weight:600; }
   .two { display:flex; align-items:center; gap:8px; margin-top:8px; } .two span { flex:1; font-weight:600; } .two b { min-width:42px; text-align:center; font-size:22px; } .two button { min-width:56px; font-size:22px; line-height:1; background:var(--blue2); }
   .tot { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); } .tot:first-of-type { border-top:0; } .tot b { font-variant-numeric:tabular-nums; } .tot.bad b { color:var(--red); } .tot.end { font-weight:700; font-size:20px; } .tot.end b { color:var(--green); }
   #price { margin:8px 0 0; font-weight:600; color:var(--mut); } #wq, #fd, #fm { width:100%; margin-bottom:10px; } .dayh { display:flex; justify-content:space-between; margin:12px 0 0; font-weight:700; }
   .top { max-width:620px; margin:0 auto; display:flex; gap:10px; align-items:center; }
-  .top div { flex:1; min-width:0; } .top h1 { font-size:21px; margin:0; overflow-wrap:anywhere; } .top p { margin:0; font-size:15px; color:#d3e2f1; }
-  #fresh { max-width:620px; margin:4px auto 0; font-size:14px; color:#d3e2f1; } #fresh.old { color:#ffdf9c; font-weight:600; }
+  .top div { flex:1; min-width:0; } .top h1 { font-size:21px; margin:0; overflow-wrap:anywhere; } .top p { margin:0; font-size:15px; color:#1d4257; }
+  #fresh { max-width:620px; margin:4px auto 0; font-size:14px; color:#1d4257; } #fresh.old { color:#7a3d00; font-weight:600; }
   header select { color:var(--ink); }
   main { max-width:620px; margin:0 auto; padding:14px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
@@ -66,7 +67,7 @@
   .err { color:var(--red); background:var(--redbg); border-radius:10px; padding:10px 14px; margin:12px 0 0; }
   .foot { display:flex; flex-wrap:wrap; gap:8px; }
   dialog input:not([type=checkbox]), dialog select, dialog textarea { width:100%; }
-  dialog { border:0; border-radius:14px; padding:18px; width:min(420px, calc(100vw - 24px)); color:var(--ink); } dialog::backdrop { background:#10202480; } dialog .bar { display:flex; gap:8px; } dialog .bar button { margin-top:12px; } dialog .go { width:auto; flex:1; min-height:48px; font-size:18px; }
+  dialog { border:0; border-radius:14px; padding:18px; width:min(420px, calc(100vw - 24px)); color:var(--ink); } dialog::backdrop { background:#12304399; } dialog .bar { display:flex; gap:8px; } dialog .bar button { margin-top:12px; } dialog .go { width:auto; flex:1; min-height:48px; font-size:18px; }
 </style>
 </head>
 <body>

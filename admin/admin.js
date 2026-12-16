@@ -1,12 +1,12 @@
 /* Active – the owner's page: the shop's orders, money, workers and goods (adm/* of the shop's own Firebase, read with the link's account), and
    the changes he asks for: each goes as a request to the owner's PC, which checks it with Active's rules and saves it (phone.js, PhoneJobs.cs).
    The link: /admin/#a=base64url("M1|project|apiKey|account") – the part after # never goes to a server.
-   words.js = the words, this file = the data, the drawing and the first screens, orders.js = the orders, daily.js = the daily reports, more.js = the other screens. */
+   words.js = the words, this file = the data, the drawing and the first screens, orders.js = the orders, daily.js = the daily reports, neworder.js = the order form, more.js = the other screens. */
 (function () {
   "use strict";
   if (!window.ActiveWords) { setTimeout(function () { location.reload(); }, 60000); return; }   // the new page is still on its way
   var AR = window.ActiveWords.AR, EN = window.ActiveWords.EN;
-  var P = window.ActivePhone({ ns: "adm", par: "a", mark: "M1", src: "adm", onQueue: function (finished) { strip(); pins(); if (finished) load(); }, onOut: function () { signOut(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "adm", par: "a", mark: "M1", src: "adm", onQueue: function (finished) { strip(); pins(); if (A.queued) A.queued(); if (finished) load(); }, onOut: function () { signOut(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, sum = P.sum, today = P.today, add = P.add, dayOf = P.dayOf, show = P.show;
   var A = window.ActiveAdmin = { P: P };
 
@@ -78,7 +78,7 @@
 
   // rows as Active sends them (AdminPage.cs, AdminMore.cs)
   var O = A.O = { no: 0, br: 1, date: 2, appt: 3, name: 4, mob: 5, net: 6, paid: 7, pcs: 8, cut: 9, sewn: 10, given: 11, st: 12, off: 13, items: 14, mea: 15, fin: 16, note: 17, sent: 18, cust: 19, prova: 20, pday: 21, pcut: 22, pdone: 23, psent: 24,
-                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40, inv: 41 };
+                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40, inv: 41, r1: 42, r2: 43, r3: 44, tot: 45, vat: 46, srvT: 47, subT: 48, taxInv: 49, rate: 50, how: 51 };
   var P2 = A.P2 = { no: 0, date: 1, br: 2, order: 3, name: 4, total: 5, cash: 6, card: 7, tr: 8, other: 9, disc: 10, type: 11, note: 12, kind: 13, by: 14, q: 15, way: 16 };
   var W = A.W = { day: 0, emp: 1, kind: 2, qty: 3, order: 4, season: 5, min: 6 }, N = A.N = { emp: 0, order: 1, kind: 2, season: 3, qty: 4, at: 5 };
   var S = A.S = { ym: 0, emp: 1, name: 2, br: 3, type: 4, pcs: 5, work: 6, basic: 7, com: 8, bonus: 9, ded: 10, abs: 11, adv: 12, net: 13, paid: 14, left: 15, advLeft: 16, guess: 17 };
@@ -111,6 +111,7 @@
   function seasons(rows) { return ["S", "W"].map(function (k) { var q = sum(rows, function (x) { return x[W.season] === k ? x[W.qty] : 0; }); return q ? T(k) + " " + P.txt(q) : ""; }).filter(Boolean).join(" · "); }
   function byDue(x, y) { var i = dayOf(x[O.appt]), j = dayOf(y[O.appt]); return i < j ? -1 : i > j ? 1 : (y[O.prio] || 0) - (x[O.prio] || 0) || x[O.no] - y[O.no]; }
   function go(tab, chip) { ui.tab = tab; ui.n = 40; if (chip) { ui.chip = chip; ui.q = ui.qno = ""; ui.od = null; } document.body.classList.remove("menu"); draw(); window.scrollTo(0, 0); }
+  function press(k) { if (k === "new" && ui.form && ui.form.mode === "view") ui.form = null; go(k); }   // "New order": an empty form, not the order looked at last
   function wide() { return window.innerWidth > 860; }
   function weekday(d, how) { return new Intl.DateTimeFormat(en() ? "en-GB" : "ar-SA-u-ca-gregory", { weekday: how || "long", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z")); }
   function clock(iso) { return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); }
@@ -233,7 +234,7 @@
     var live = os.filter(function (o) { return !o[O.off]; }), newT = between(live, O.date, [t, t]), newM = between(live, O.date, range("month"));
     var due = live.filter(function (o) { return isOpen(o) && dayOf(o[O.appt]) === t; }), late = live.filter(isLate), work = live.filter(isOpen), ready = live.filter(isReady), debt = live.filter(isDebt);
     var toMoney = function (k) { return function () { ui.per.money = { k: k }; go("money"); }; };
-    if (can()) main.appendChild(el("div", "bar", btn("+ " + T("newOrder"), "go", function () { go("new"); }), btn(T("till"), "", function () { go("till"); }), btn(T("plan"), "", function () { go("plan"); }), btn(T("msgs"), "", function () { go("msgs"); })));
+    if (can()) main.appendChild(el("div", "bar", btn("+ " + T("newOrder"), "go", function () { press("new"); }), btn(T("till"), "", function () { go("till"); }), btn(T("plan"), "", function () { go("plan"); }), btn(T("msgs"), "", function () { go("msgs"); })));
     main.appendChild(el("h2", "", T("today")));
     main.appendChild(grid([
       tile(T("recv"), num(td.recv), frag(T("cash") + " ", num(sum(td.r, function (x) { return x[P2.cash]; })), " · " + T("card") + " ", num(sum(td.r, function (x) { return x[P2.card]; }))), "good", toMoney("today")),
@@ -360,19 +361,20 @@
         return v.q <= 0 ? T("typeQty") : v.q > rest ? T("onlyLeft", rest) : total(v) > left + 0.01 ? T("tooMuch", P.txt(left)) : left - total(v) > 0.5 && !v.f ? T("owesNow", P.txt(left - total(v))) : null; },
       "deliver", { o: o[O.no] }, function (v) { return "×" + v.q + (v.c !== undefined && total(v) > 0 ? " + " + P.txt(total(v)) : ""); });
   }
+  function stepForm(o) {
+    var pcs = o[O.pcs], st = [[2, "measured", O.mea], [3, "cut", O.cut], [4, "sewn", O.sewn], [7, "finished", O.fin]].filter(function (x) { return pcs - o[x[2]] > 0; });
+    if (!st.length) return;
+    ask(T("aStep") + " #" + o[O.no], [{ k: "s", label: T("step"), type: "select", options: st.map(function (x) { return [String(x[0]), T(x[1]) + " (" + P.txt(pcs - o[x[2]]) + ")"]; }) },
+      { k: "q", label: T("pieces"), type: "int", value: pcs - o[st[0][2]] }, { k: "e", label: T("who"), type: "select", options: [["", T("noOne")]].concat(emps()) }],
+      function (v) { var x = st.filter(function (y) { return String(y[0]) === v.s; })[0]; return !x || v.q <= 0 ? T("typeQty") : v.q > pcs - o[x[2]] ? T("onlyLeft", pcs - o[x[2]]) : null; },
+      "step", { o: o[O.no] }, function (v) { return T(st.filter(function (y) { return String(y[0]) === v.s; })[0][1]) + " ×" + v.q; });
+  }
   /* the buttons under an order; paying, delivering, WhatsApp, the day and the fitting piece have their own boxes above (orders.js) */
   function orderActs(o) {
-    var b = el("div", "bar acts"), no = o[O.no], tag = "#" + no, pcs = o[O.pcs];
+    var b = el("div", "bar acts"), no = o[O.no], tag = "#" + no;
     if (can() && !o[O.off]) {
       if (isOpen(o)) {
-        b.appendChild(btn(T("aStep"), "", function () {
-          var st = [[2, "measured", O.mea], [3, "cut", O.cut], [4, "sewn", O.sewn], [7, "finished", O.fin]].filter(function (x) { return pcs - o[x[2]] > 0; });
-          if (!st.length) return;
-          ask(T("aStep") + " " + tag, [{ k: "s", label: T("step"), type: "select", options: st.map(function (x) { return [String(x[0]), T(x[1]) + " (" + P.txt(pcs - o[x[2]]) + ")"]; }) },
-            { k: "q", label: T("pieces"), type: "int", value: pcs - o[st[0][2]] }, { k: "e", label: T("who"), type: "select", options: [["", T("noOne")]].concat(emps()) }],
-            function (v) { var x = st.filter(function (y) { return String(y[0]) === v.s; })[0]; return !x || v.q <= 0 ? T("typeQty") : v.q > pcs - o[x[2]] ? T("onlyLeft", pcs - o[x[2]]) : null; },
-            "step", { o: no }, function (v) { return T(st.filter(function (y) { return String(y[0]) === v.s; })[0][1]) + " ×" + v.q; });
-        }));
+        b.appendChild(btn(T("aStep"), "", function () { stepForm(o); }));
       }
       b.appendChild(btn(T("aCust"), "", function () {
         ask(T("aCust") + " " + tag, [{ k: "name", label: T("custName"), type: "text", value: o[O.name] }, { k: "mob", label: T("mobile"), type: "text", value: o[O.mob] }, { k: "f", label: T("sameMobile"), type: "check" }],
@@ -453,6 +455,7 @@
       var said = x.c === "rules" ? T("rules") : (en() ? x.en : x.ar) || "";
       var d = el("div", "job " + x.st, el("span", "", x.st === "done" ? "✔ " + (said || T("pDone")) : x.st === "no" ? "✘ " + T("pNo") + ": " + x.label + " – " + said : "… " + x.label + " – " + T(x.st === "wait" ? "pWait" : "pSent")));
       if (x.st === "done" && x.k === "order" && data) d.appendChild(btn(T("openIt"), "", function () { if (orderOf(x.n)) openOrder(x.n); else load(); }));
+      var back = A.again && A.again(x); if (back) d.appendChild(back);
       if (x.st === "done" || x.st === "no") { var b = btn("✕", "x", function () { P.drop(x.id); }); b.setAttribute("aria-label", T("close")); d.appendChild(b); }
       s.appendChild(d);
     });
@@ -651,7 +654,7 @@
   function icon(k) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[k] || ICON.orders); s.appendChild(p); return s; }
   var GROUPS = A.GROUPS = [["gShop", ["home", "today", "orders", "new", "plan", "cust", "alts", "msgs"]], ["gMoney", ["till", "money", "daily", "reports"]], ["gWork", ["workers", "team", "log", "board"]], ["gGoods", ["fabrics", "sellers"]], ["gSet", ["branches", "setup"]]];
   var SCREENS = A.SCREENS = { home: home, plan: plan, money: money, workers: workers };
-  function navBtn(k) { var b = btn("", "", function () { go(k); }); b.setAttribute("data-k", k); b.setAttribute("aria-selected", String(ui.tab === k)); b.appendChild(icon(k)); b.appendChild(el("span", "", T(k))); return b; }
+  function navBtn(k) { var b = btn("", "", function () { press(k); }); b.setAttribute("data-k", k); b.setAttribute("aria-selected", String(ui.tab === k)); b.appendChild(icon(k)); b.appendChild(el("span", "", T(k))); return b; }
 
   function freshLine() {
     var f = $("fresh"), m = data && data.at ? Math.max(0, Math.round((Date.now() - Date.parse(data.at)) / 60000)) : -1, old = m > 30;
@@ -660,7 +663,8 @@
     f.appendChild(document.createTextNode((m >= 0 ? T("fresh") + ago + (old ? T("oldNote") : "") + (failed ? " · " : "") : "") + failed));
     f.className = old || failed ? "old" : "";
   }
-  function theme() { var k = P.kept("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.setAttribute("data-theme", k); return k; }
+  // light for everyone, whatever the phone is set to; dark only where it was chosen here
+  function theme() { var k = P.kept("look") === "dark" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", k); document.querySelector("meta[name=theme-color]").content = k === "dark" ? "#0d1424" : "#cfe4ef"; return k; }
   function words() {
     document.documentElement.lang = en() ? "en" : "ar";
     document.documentElement.dir = en() ? "ltr" : "rtl";
@@ -709,7 +713,7 @@
   Object.assign(A, { $: $, T: T, K: K, en: en, data: function () { return data; }, need: need, later: later, waiting: waiting, mine: mine, between: between, isOpen: isOpen, owes: owes, isDebt: isDebt, isLate: isLate, isReady: isReady, isWeek: isWeek, branchOf: branchOf, branchName: branchName, factories: factories, shops: shops,
     homeBranch: homeBranch, empName: empName, empBranch: empBranch, orderOf: orderOf, span: span, seasons: seasons, byDue: byDue, go: go, wide: wide, weekday: weekday, clock: clock, tile: tile, grid: grid, table: table, chips: chips, range: range, perOf: perOf, period: period, select: select, search: search, title: title,
     load: load, print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderActs: orderActs, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
-    payForm: payForm, giveForm: giveForm, moneyActs: moneyActs, ways3: ways3, workerActs: workerActs, plain: plain, finder: finder, payRows: payRows, wayTable: wayTable, nowList: nowList, pivot: pivot, draw: draw, redraw: redraw, mobOf: mobOf, netOf: netOf });
+    payForm: payForm, giveForm: giveForm, stepForm: stepForm, moneyActs: moneyActs, ways3: ways3, workerActs: workerActs, plain: plain, finder: finder, payRows: payRows, wayTable: wayTable, nowList: nowList, pivot: pivot, draw: draw, redraw: redraw, mobOf: mobOf, netOf: netOf });
 
   // ---------------------------------------------------------------- start (from more.js, when every screen is there)
   A.start = function () {
@@ -726,7 +730,7 @@
       b.disabled = false;
     });
     document.querySelectorAll(".lang").forEach(function (b) { b.onclick = function () { lang = nextLang(); P.keep("lang", lang); if ($("app").hidden) login(P.cfg ? "" : T("badLink")); else redraw(); }; });
-    $("theme").onclick = function () { P.keep("theme", theme() === "dark" ? "light" : "dark"); words(); };
+    $("theme").onclick = function () { P.keep("look", theme() === "dark" ? "light" : "dark"); words(); };
     $("sound").onclick = function () { P.keep("sound", P.kept("sound") === "off" ? "on" : "off"); words(); if (P.kept("sound") === "on") beep(); };
     $("shade").onclick = function () { document.body.classList.remove("menu"); };
     $("branch").onchange = function () { ui.branch = this.value; ui.n = 40; redraw(); };

@@ -1,4 +1,4 @@
-/* Active – the owner's page, the other screens: today, new order, measurements, customers, alterations, WhatsApp, cashier, reports,
+/* Active – the owner's page, the other screens: today, measurements, customers, alterations, WhatsApp, cashier, reports,
    workers, work log, production, fabrics and stock, sellers, branches, settings. What they share is in admin.js (window.ActiveAdmin). */
 (function () {
   "use strict";
@@ -53,115 +53,7 @@
     more(main, list, ui.n);
   };
 
-  // ---------------------------------------------------------------- a new order
-  function empty() { return { cu: 0, find: "", name: "", mob: "", same: 0, bl: 0, l: [line()], d: "", due: "", c: "", p: "", t: "", x: "", hz: "", zp: "", fac: "", gift: 0, fit: 0, fd: "", fq: "1", n: "", copy: 0, b: "" }; }
-  function line() { return { t: 0, find: "", own: "", mine: 0, q: "1", p: "", s: "", e: "" }; }
-  function inp(f, k, type, after) {
-    var i = el(type === "area" ? "textarea" : "input"); if (type !== "area") i.type = type === "date" ? "date" : "text";
-    if (type === "num" || type === "int") { i.inputMode = type === "int" ? "numeric" : "decimal"; i.dir = "ltr"; i.autocomplete = "off"; }
-    i.value = f[k]; i.name = k; i.oninput = function () { f[k] = i.value; if (after) after(); }; return i;
-  }
   function chk(f, k, label, after) { var i = el("input"), l = el("label", "k", i, el("span", "", label)); i.type = "checkbox"; i.name = k; i.checked = !!f[k]; i.onchange = function () { f[k] = i.checked ? 1 : 0; if (after) after(); }; return l; }
-  function sel(f, k, list, label, after) { var s = A.select(list, f[k], function (v) { f[k] = v; if (after) after(); }, label); s.name = k; return s; }
-  function field(label, input, all) { var l = el("label", "lab", label), d = el("div", all ? "all" : "", l, input); if (!input.id && /INPUT|SELECT|TEXTAREA/.test(input.tagName)) { input.id = "n" + (field.n = (field.n || 0) + 1); l.htmlFor = input.id; } return d; }
-  SCREENS["new"] = function (main) {
-    if (!can()) { main.appendChild(el("p", "empty", T("lookOnly"))); return false; }
-    if (!A.need(["cust", "goods"])) { main.appendChild(A.waiting()); return false; }
-    var f = ui.form = ui.form || empty(), who = el("div", "panel"), lines = el("div", "panel"), rest = el("div", "panel"), pay = el("div", "panel"), bottom = el("div", "panel sumup"), err = el("p", "err"), meta = data().meta;
-    var say = el("div"); err.hidden = true; err.setAttribute("role", "alert");
-    function thobes() { return sum(f.l, function (x) { return isFee(x) ? 0 : P.value(x.q) || 0; }); }
-    function isFee(x) { var z = x.t ? tex(x.t) : null; return !!z && ["1", "5", "10"].indexOf(String(z[X.code])) >= 0; }
-    function calc() {
-      var b = A.branchOf(f.b || A.homeBranch()), vat = b ? (+b[13] || 0) / 100 : 0, s = sum(f.l, function (x) { return (P.value(x.q) || 0) * (P.value(x.p) || 0); }), d = P.value(f.d) || 0, r = function (v) { return Math.round(v * 100) / 100; };
-      var net = meta.tax === 1 ? r(s + s * vat - d) : r(s - d), tax = meta.tax === 1 ? r(s * vat) : r(net - net / (1 + vat));
-      return { s: s, net: net, tax: tax, paid: r((P.value(f.c) || 0) + (P.value(f.p) || 0) + (P.value(f.t) || 0) + (P.value(f.x) || 0)) };
-    }
-    function suggest() { var n = Math.max(1, Math.round(thobes())), d = meta.days || []; return d.length ? d[Math.min(n, d.length) - 1] : add(today(), 15); }
-    function totals() {
-      var c = calc(); say.textContent = "";
-      say.appendChild(el("div", "", num(thobes()), " " + T("pcs") + " · " + T("vat") + " ", num(c.tax), " · " + T("paid") + " ", num(c.paid)));
-      say.appendChild(el("div", "", T("total") + " ", el("b", "", num(c.net)), " · " + T("left") + " ", el("b", c.net - c.paid > 0.005 ? "bad" : "good", num(c.net - c.paid))));
-      if (due && !f.due) due.value = suggest();
-    }
-    // the customer
-    function drawWho() {
-      who.textContent = ""; who.appendChild(el("h3", "", T("customer")));
-      var c = f.cu ? data().cust.filter(function (x) { return x[C.no] === f.cu; })[0] : null;
-      if (c) {
-        var debt = sum(data().orders.filter(function (o) { return o[O.cust] === f.cu; }), owes);
-        who.appendChild(el("div", "nowjob", el("div", "", el("b", "", c[C.name]), " ", ltr(c[C.mob]), el("div", "hint", ltr(String(c[C.n])) , " " + T("ordersN") + " · " + T("last2") + ": ", show(c[C.last]), debt > 0.5 ? frag(" · " + T("left") + ": ", num(debt)) : "")), btn(T("change"), "", function () { f.cu = 0; f.bl = 0; drawWho(); })));
-        if (c[C.block]) { who.appendChild(el("p", "err", T("blocked") + ": " + c[C.block])); who.appendChild(chk(f, "bl", T("blockedOk"))); }
-        who.appendChild(chk(f, "copy", T("copyMeas")));
-        return;
-      }
-      var q = inp(f, "find", "text", find), pick = el("div", "pick"); q.type = "search"; q.placeholder = T("findCust"); q.setAttribute("aria-label", T("findCust")); q.style.width = "100%";
-      function find() {
-        pick.textContent = ""; var fit = A.finder(f.find), a = fit ? data().cust.filter(function (x) { return fit(x[C.no], x[C.name], x[C.mob], x[C.mob2]); }).slice(0, 8) : [];
-        pick.hidden = !a.length;
-        a.forEach(function (x) { pick.appendChild(btn(x[C.name] + " – " + x[C.mob] + (x[C.block] ? " ⛔" : ""), "", function () { f.cu = x[C.no]; drawWho(); })); });
-      }
-      who.appendChild(q); who.appendChild(pick); find();
-      who.appendChild(el("p", "hint", T("orNew")));
-      who.appendChild(el("div", "two", field(T("custName"), inp(f, "name", "text")), field(T("mobile"), inp(f, "mob", "num"))));
-      who.appendChild(chk(f, "same", T("sameMobile")));
-    }
-    // the fabrics
-    function drawLines() {
-      lines.textContent = ""; lines.appendChild(el("h3", "", T("fabrics2")));
-      f.l.forEach(function (x, n) {
-        var box = el("div", "line"), z = x.t ? tex(x.t) : null, two = el("div", "two");
-        if (z) box.appendChild(el("div", "nowjob", el("div", "", el("b", "", z[X.name]), el("div", "hint", ltr(String(z[X.code] || "")), z[X.stock] != null ? " · " + T("stock") + ": " + txt(z[X.stock]) : "")), btn(T("change"), "", function () { x.t = 0; x.find = ""; drawLines(); })));
-        else if (x.mine) box.appendChild(field(T("ownFabric"), inp(x, "own", "text"), 1)), box.lastChild.lastChild.style.width = "100%";
-        else {
-          var q = inp(x, "find", "text", find), pick = el("div", "pick"); q.type = "search"; q.placeholder = T("findTex"); q.setAttribute("aria-label", T("findTex")); q.style.width = "100%";
-          var take = function (y) { x.t = y[X.no]; if (!P.value(x.p) && y[X.price]) x.p = String(y[X.price]); x.s = /صيف/.test(y[X.s]) ? "S" : /شتو/.test(y[X.s]) ? "W" : x.s; drawLines(); totals(); };
-          q.onkeydown = function (e) { if (e.key !== "Enter") return; e.preventDefault(); var v = P.digits(x.find).trim(), hit = data().goods.tex.filter(function (y) { return y[X.on] !== 0 && String(y[X.code]) === v; })[0]; if (hit) take(hit); };
-          box.appendChild(q); box.appendChild(pick); find();
-        }
-        function find() {
-          pick.textContent = ""; var s = A.plain(x.find), a = s ? data().goods.tex.filter(function (y) { return y[X.on] !== 0 && (String(y[X.code]).indexOf(s) === 0 || A.plain(y[X.name]).indexOf(s) >= 0); }).slice(0, 10) : [];
-          pick.hidden = !a.length;
-          a.forEach(function (y) { pick.appendChild(btn(y[X.name] + (y[X.code] ? " – " + y[X.code] : "") + (y[X.price] ? " – " + txt(y[X.price]) : "") + (y[X.stock] != null ? " (" + txt(y[X.stock]) + ")" : ""), "", function () { take(y); })); });
-        }
-        two.appendChild(field(T("pieces"), inp(x, "q", "int", totals))); two.appendChild(field(T("priceEach"), inp(x, "p", "num", totals)));
-        two.appendChild(field(T("season"), sel(x, "s", [["", "—"], ["S", T("S")], ["W", T("W")]], T("season"))));
-        if (data().goods.emb.length) two.appendChild(field(T("embroidery"), sel(x, "e", [["", "—"]].concat(data().goods.emb.map(function (y) { return [String(y[0]), (y[1] || y[0]) + (y[2] ? " – " + txt(y[2]) : "")]; })), T("embroidery"))));
-        box.appendChild(two);
-        var bar = el("div", "bar"); if (!z) bar.appendChild(chk(x, "mine", T("ownFabric"), drawLines)); if (f.l.length > 1) bar.appendChild(btn(T("takeOff"), "", function () { f.l.splice(n, 1); drawLines(); totals(); })); box.appendChild(bar);
-        lines.appendChild(box);
-      });
-      lines.appendChild(btn("+ " + T("addLine"), "", function () { f.l.push(line()); drawLines(); }));
-    }
-    // the rest
-    var due = inp(f, "due", "date"), two = el("div", "two");
-    rest.appendChild(el("h3", "", T("items")));
-    if (A.shops().length > 1) { f.b = f.b || String(A.homeBranch()); two.appendChild(field(T("branch"), sel(f, "b", A.shops().map(function (b) { return [String(b[0]), b[1]]; }), T("branch"), function () { totals(); }))); }
-    two.appendChild(field(T("appt"), due)); two.appendChild(field(T("hinge"), inp(f, "hz", "int"))); two.appendChild(field(T("zip"), inp(f, "zp", "int")));
-    if (A.factories().length) two.appendChild(field(T("madeAt"), sel(f, "fac", [["", T("ownShop")]].concat(A.factories().map(function (b) { return [String(b[0]), b[1]]; })), T("madeAt"))));
-    two.appendChild(field(T("notes"), inp(f, "n", "area"), 1)); rest.appendChild(two);
-    var fitBox = el("div", "two"); function drawFit() { fitBox.textContent = ""; if (!f.fit) return; if (!f.fd) f.fd = add(today(), 3); fitBox.appendChild(field(T("fitDay"), inp(f, "fd", "date"))); fitBox.appendChild(field(T("pieces"), inp(f, "fq", "int"))); }
-    rest.appendChild(chk(f, "fit", T("fitPiece"), drawFit)); rest.appendChild(fitBox); rest.appendChild(chk(f, "gift", T("gift")));
-    pay.appendChild(el("h3", "", T("downPay")));
-    var p4 = el("div", "two"); [["c", "cash"], ["p", "card"], ["t", "transfer"], ["x", "otherPay"], ["d", "discount"]].forEach(function (x) { p4.appendChild(field(T(x[1]), inp(f, x[0], "num", totals))); }); pay.appendChild(p4);
-    function check() {
-      var c = calc(), n = thobes(), bad = [f.d, f.c, f.p, f.t, f.x, f.hz, f.zp].concat(f.l.map(function (x) { return x.q; }), f.l.map(function (x) { return x.p; })).some(function (v) { return isNaN(P.value(v)); });
-      return bad ? T("badNumber") : !f.cu && !f.name.trim() ? T("typeName") : f.l.some(function (x) { return !x.t && !(x.mine && x.own.trim()); }) ? T("pickTex") : n < 1 ? T("typeQty") : f.l.some(function (x) { return !P.value(x.p) && !f.gift && !isFee(x); }) ? T("typePrice")
-        : (P.value(f.d) || 0) > c.s ? T("tooMuch", txt(c.s)) : c.paid > c.net + 0.01 ? T("tooMuch", txt(c.net)) : P.value(f.hz) > n || P.value(f.zp) > n ? T("onlyLeft", n) : null;
-    }
-    bottom.appendChild(say); bottom.appendChild(err);
-    bottom.appendChild(el("div", "bar", btn(T("saveOrder"), "go", function () {
-      var bad = check(); err.textContent = bad || ""; err.hidden = !bad; if (bad) return;
-      var v = { b: +(f.b || A.homeBranch()), l: f.l.map(function (x) { return [x.t, P.value(x.q), P.value(x.p), x.s, +x.e || 0, x.t ? "" : x.own.trim()]; }), due: due.value || suggest(), d: P.value(f.d), c: P.value(f.c), p: P.value(f.p), t: P.value(f.t), x: P.value(f.x), hz: P.value(f.hz), zp: P.value(f.zp), fac: +f.fac || 0, n: f.n.trim() };
-      if (f.cu) { v.cu = f.cu; if (f.bl) v.bl = 1; if (f.copy) v.copy = 1; } else { v.name = f.name.trim(); v.mob = P.digits(f.mob).replace(/[^\d+]/g, ""); if (f.same) v.f = 1; }
-      if (f.gift) v.gift = 1; if (f.fit) { v.fit = 1; v.fd = f.fd; v.fq = P.value(f.fq) || 1; }
-      var c = f.cu ? data().cust.filter(function (x) { return x[C.no] === f.cu; })[0][C.name] : v.name;
-      P.send("order", v, T("newOrder") + " – " + c + " ×" + thobes() + " = " + txt(calc().net)); ui.form = null; ui.sent = 1; A.redraw(); window.scrollTo(0, 0);
-    }), btn(T("clear"), "", function () { ui.form = null; A.redraw(); })));
-    main.appendChild(hint(T("newHint")));
-    var cols = el("div", "cols"); cols.appendChild(el("div", "", who, lines)); cols.appendChild(el("div", "", rest, pay)); main.appendChild(cols); main.appendChild(bottom);
-    drawWho(); drawLines(); drawFit(); totals();
-  };
-  SCREENS["new"].hold = true;
 
   // ---------------------------------------------------------------- what an order's card has more
   A.lines = function (o) {
@@ -186,8 +78,14 @@
       s.appendChild(el("p", "", T("notInvoice"))); A.print("", s);
     });
   }
+  A.slip = slip;
+  A.cancelForm = function (o) {
+    ask(T("cancelOrder") + " #" + o[O.no], [{ type: "info", label: o[O.name] + " – " + txt(o[O.net]) }, { k: "why", label: T("why"), type: "text" }].concat(o[O.paid] > 0 ? [{ k: "f", label: T("moneyBack", txt(o[O.paid])), type: "check" }] : []),
+      function (v) { return !v.why ? T("typeWhy") : o[O.paid] > 0 && !v.f ? T("tickBack") : null; }, "ocancel", { o: o[O.no] }, function (v) { return v.why; });
+  };
   A.moreActs = function (o, b) {
     var no = o[O.no], tag = " #" + no;
+    b.appendChild(btn(T("nForm"), "", function () { A.showOrder(no); }));
     b.appendChild(btn(T("measures"), "", function () { sheet(o); }));
     b.appendChild(btn(T("print"), "", function () { slip(o); }));
     if (!can() || o[O.off]) return;
@@ -203,10 +101,7 @@
           function (v) { return v.v <= 0 && v.rf <= 0 ? T("typeAmount") : v.rf > o[O.paid] + 0.01 ? T("tooMuch", txt(o[O.paid])) : v.q > o[O.pcs] ? T("onlyLeft", o[O.pcs]) : null; }, "ret", { o: no }, function (v) { return txt(v.v || v.rf); });
       });
     }));
-    if (!o[O.given] && !o[O.cut]) b.appendChild(btn(T("cancelOrder"), "", function () {
-      ask(T("cancelOrder") + tag, [{ type: "info", label: o[O.name] + " – " + txt(o[O.net]) }, { k: "why", label: T("why"), type: "text" }].concat(o[O.paid] > 0 ? [{ k: "f", label: T("moneyBack", txt(o[O.paid])), type: "check" }] : []),
-        function (v) { return !v.why ? T("typeWhy") : o[O.paid] > 0 && !v.f ? T("tickBack") : null; }, "ocancel", { o: no }, function (v) { return v.why; });
-    }));
+    if (!o[O.given] && !o[O.cut]) b.appendChild(btn(T("cancelOrder"), "", function () { A.cancelForm(o); }));
   };
 
   // ---------------------------------------------------------------- the measurement sheet: the same drawing and boxes as Active's window (MeasureForm.cs)
@@ -289,7 +184,7 @@
           row("no2", ltr(String(c[C.no]))); row("mobile", ltr(c[C.mob])); row("mobile2", c[C.mob2] && ltr(c[C.mob2])); row("address", c[C.addr]); row("vatNo", c[C.vat] && ltr(c[C.vat])); row("first2", show(c[C.first])); row("last2", show(c[C.last])); row("notes", c[C.note]); if (c[C.block]) row("blocked", c[C.block]);
           if (mob) b.appendChild(A.waLink(mob, "", T("aWhats")));
           if (can()) {
-            b.appendChild(btn(T("newOrder"), "", function () { ui.form = empty(); ui.form.cu = c[C.no]; A.go("new"); A.redraw(); }));
+            b.appendChild(btn(T("newOrder"), "", function () { A.newOrder(c[C.no]); }));
             b.appendChild(btn(T("edit"), "", function () { custForm(c); }));
             b.appendChild(btn(T("newAlt"), "", function () { when(["alt"], function () { altForm(null, null, c); }); }));
             b.appendChild(c[C.block] ? btn(T("unblock"), "", function () { P.send("unblock", { cu: c[C.no] }, T("unblock") + " – " + c[C.name]); }) : btn(T("block"), "", function () { ask(T("block") + " – " + c[C.name], [{ k: "why", label: T("why2"), type: "text" }], function (x) { return x.why ? null : T("typeWhy"); }, "block", { cu: c[C.no] }, function (x) { return x.why; }); }));
