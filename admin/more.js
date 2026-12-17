@@ -33,7 +33,7 @@
     var now = data().meta.now || [], given = mine(data().pays, P2.br).filter(function (x) { return dayOf(x[P2.date]) === t && x[P2.type] === 1; });
     main.appendChild(grid([
       tile(T("nowWork"), num(sum(now, function (x) { return x[N.qty]; })), frag(num(now.length), " " + T("workers")), "gold"),
-      tile(T("doneWork"), num(sum(work, function (x) { return x[W.qty]; })), ["CUT", "STITCH", "HINGE"].map(function (k) { return K(k) + " " + txt(sum(work, function (x) { return x[W.kind] === k ? x[W.qty] : 0; })); }).join(" · "), "good"),
+      tile(T("doneWork"), num(sum(work, A.cnt)), ["CUT", "STITCH", "HINGE"].map(function (k) { return K(k) + " " + txt(sum(work, function (x) { return x[W.kind] === k ? x[W.qty] : 0; })); }).join(" · "), "good"),
       tile(T("recv"), num(sum(given, function (x) { return x[P2.total]; })), frag(num(given.length), " " + T("receipt")), "good", function () { A.go("daily"); }),
       tile(T("newOrders"), num(os.filter(function (o) { return !o[O.off] && dayOf(o[O.date]) === t; }).length))]));
     if (A.need(["mon"])) {
@@ -45,8 +45,9 @@
     main.appendChild(el("h2", "", T("toDo")));
     var buckets = [["late", function (d) { return d.length === 10 && d < t; }], ["today", function (d) { return d === t; }], ["tomorrow", function (d) { return d === add(t, 1); }], ["next7", function (d) { return d > add(t, 1) && d <= add(t, 7); }], ["after", function (d) { return d.length !== 10 || d > add(t, 7); }]];
     var left = function (a, i, of) { return sum(a, function (o) { return Math.max(0, o[of === undefined ? O.pcs : of] - o[i]); }); };
-    var rows = buckets.map(function (b) { var a = open.filter(function (o) { return b[1](dayOf(o[O.appt])); }); return [T(b[0]), num(a.length), num(left(a, O.cut)), num(left(a, O.sewn)), num(left(a, O.hd, O.hinge)), num(left(a, O.emd, O.emw))]; });
-    main.appendChild(table([[T("appt")], [T("ordersN"), 1], [K("CUT"), 1], [K("STITCH"), 1], [K("HINGE"), 1], [K("EMBROIDERY"), 1]], rows, [T("total"), num(open.length), num(left(open, O.cut)), num(left(open, O.sewn)), num(left(open, O.hd, O.hinge)), num(left(open, O.emd, O.emw))]));
+    var row = function (a) { return [num(a.length), num(left(a, O.cut)), num(left(a, O.sewn)), num(left(a, O.emd, O.emw)), num(left(a, O.hd, O.hinge)), num(left(a, O.bot)), num(left(a, O.fin))]; };
+    var rows = buckets.map(function (b) { return [T(b[0])].concat(row(open.filter(function (o) { return b[1](dayOf(o[O.appt])); }))); });
+    main.appendChild(table([[T("appt")], [T("ordersN"), 1], [K("CUT"), 1], [K("STITCH"), 1], [K("EMBROIDERY"), 1], [K("HINGE"), 1], [K("BOTTOM"), 1], [K("FINISH"), 1]], rows, [T("total")].concat(row(open))));
     var list = open.filter(function (o) { var d = dayOf(o[O.appt]); return d.length === 10 && d <= add(t, soon); }).sort(A.byDue);
     main.appendChild(el("h2", "", T("dueSoon") + " (" + list.length + ")"));
     if (list.length) main.appendChild(A.orderTable(list.slice(0, ui.n))); else main.appendChild(el("p", "empty", T("empty")));
@@ -457,7 +458,7 @@
     var ym = ui.tym, list = mine(data().mon.who, E.br).filter(function (e) { return e[E.st] === v; });
     if (!list.length) main.appendChild(el("p", "empty", T("empty")));
     list.forEach(function (e) {
-      var no = e[E.no], p = data().pay.filter(function (x) { return x[S.emp] === no && x[S.ym] === ym; })[0], d = el("details"), done = sum(data().work, function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym ? w[W.qty] : 0; });
+      var no = e[E.no], p = data().pay.filter(function (x) { return x[S.emp] === no && x[S.ym] === ym; })[0], d = el("details"), done = sum(data().work, function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym ? A.cnt(w) : 0; });
       d.appendChild(el("summary", "", el("b", "", e[E.name]), el("span", "e", el("span", "tag", roleName(e[E.role]))), el("span", "m", ltr(ym.slice(5) + "-" + ym.slice(0, 4)), ": ", num(done), e[E.tg] > 0 ? frag(" / ", num(e[E.tg])) : "", " " + T("pieceN") + (data().meta.branches.length > 1 && A.branchOf(e[E.br]) ? " · " + A.branchName(e[E.br]) : "")), el("span", "e m", p ? frag(T("left") + " ", num(p[S.left])) : "")));
       function fill() {
         if (d.children.length > 1) return;
@@ -486,7 +487,7 @@
         // the month's work, line by line, with what is in his hands now (⏳)
         var mw = data().work.filter(function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym; }), now = (data().meta.now || []).filter(function (x) { return x[N.emp] === no; });
         if (mw.length || now.length) {
-          i.appendChild(el("h3", "", T("monthWork") + " " + ym + " (", num(sum(mw, function (w) { return w[W.qty]; })), ")"));
+          i.appendChild(el("h3", "", T("monthWork") + " " + ym + " (", num(sum(mw, A.cnt)), ")"));
           i.appendChild(table([[T("date")], [T("order")], [T("step")], [T("pieces"), 1], [T("season")], [""]], now.map(function (x) { return [ltr(A.clock(x[N.at])), A.orderLink(x[N.order]), K(x[N.kind]), num(x[N.qty]), x[N.season] ? T(x[N.season]) : "—", el("span", "tag a", "⏳ " + T("nowWork"))]; })
             .concat(mw.slice(0, 150).map(function (w) { return [show(w[W.day]), w[W.order] ? A.orderLink(w[W.order]) : "—", K(w[W.kind]), num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—", el("span", "tag g", "✔")]; }))));
         }
@@ -510,7 +511,7 @@
     var list = mine(data().mon.who, E.br).filter(function (e) { return e[E.st] === "active" && isTailor(e); });
     var info = list.map(function (e) {
       var no = e[E.no], p = data().pay.filter(function (x) { return x[S.emp] === no && x[S.ym] === ym; })[0], mw = data().work.filter(function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym; });
-      return { e: e, p: p, pcs: p ? p[S.pcs] : sum(mw, function (w) { return w[W.qty]; }), now: thisMonth ? allNow.filter(function (x) { return x[N.emp] === no; }) : [] };
+      return { e: e, p: p, pcs: p ? p[S.pcs] : sum(mw, A.cnt), now: thisMonth ? allNow.filter(function (x) { return x[N.emp] === no; }) : [] };
     }).sort(function (a, b) { return b.now.length - a.now.length || b.pcs - a.pcs; });
     if (!info.length) { main.appendChild(el("p", "empty", T("noTailors"))); return; }
     var inHand = sum(info, function (t) { return sum(t.now, function (x) { return x[N.qty]; }); });
@@ -576,7 +577,7 @@
       if (ui.lv === "ord") { byOrder(box, a); return; }
       // the totals of each step (cut, stitched …) and of all, then the lines – without the time (user's wish)
       var per = {}; a.forEach(function (w) { per[w[W.kind]] = (per[w[W.kind]] || 0) + w[W.qty]; });
-      var steps = Object.keys(per).sort(function (x, y) { return (KINDS.indexOf(x) + 1 || 99) - (KINDS.indexOf(y) + 1 || 99); }), all = sum(a, function (w) { return w[W.qty]; });
+      var steps = Object.keys(per).sort(function (x, y) { return (KINDS.indexOf(x) + 1 || 99) - (KINDS.indexOf(y) + 1 || 99); }), all = sum(a, A.cnt);
       var tots = grid(steps.map(function (k) { return tile(K(k), num(per[k]), T("pieceN"), "small"); }).concat(steps.length > 1 ? [tile(T("total"), num(all), T("pieceN"), "small good")] : [])); tots.classList.add("wlt");
       var t = table([[T("date")], [T("worker")], [T("step")], [T("order")], [T("pieces"), 1], [T("season")]], a.slice(0, ui.n * 5).map(function (w) { return [show(w[W.day]), A.empName(w[W.emp]), K(w[W.kind]), w[W.order] ? A.orderLink(w[W.order]) : "—", num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—"]; }),
         [T("total"), "", "", "", num(all), ""]);
@@ -588,10 +589,14 @@
 
   // ---------------------------------------------------------------- production: every open order in its step
   SCREENS.board = function (main) {
-    var open = mine(data().orders, O.br).filter(isOpen).sort(A.byDue), cols = [["b_new", []], ["b_cut", []], ["b_cutting", []], ["b_sew", []], ["b_hinge", []], ["ready", []]], b = el("div", "board");
-    open.forEach(function (o) { var n = A.isReady(o) ? 5 : o[O.sewn] >= o[O.pcs] ? 4 : o[O.cut] >= o[O.pcs] ? 3 : o[O.cut] > 0 || o[O.sewn] > 0 ? 2 : o[O.mea] > 0 || o[O.hasM] ? 1 : 0; cols[n][1].push(o); });
+    // stitched and not ready: waiting for the embroidery / hinge, the bottom cutting or the tailor's finishing
+    var open = mine(data().orders, O.br).filter(isOpen).sort(A.byDue), cols = [["b_new", []], ["b_cut", []], ["b_cutting", []], ["b_sew", []], ["b_hinge", []], ["t_bottom", []], ["t_fin", []], ["ready", []]], b = el("div", "board");
+    open.forEach(function (o) {
+      var s = A.steps(o), n = A.isReady(o) ? 7 : o[O.sewn] >= o[O.pcs] ? (s.hinge < o[O.hinge] || s.emb < o[O.emw] ? 4 : s.bot < s.p ? 5 : 6) : o[O.cut] >= o[O.pcs] ? 3 : o[O.cut] > 0 || o[O.sewn] > 0 ? 2 : o[O.mea] > 0 || o[O.hasM] ? 1 : 0;
+      cols[n][1].push(o);
+    });
     cols.forEach(function (c) {
-      if (c[0] === "b_hinge" && !c[1].length) return;
+      if ((c[0] === "b_hinge" || c[0] === "t_fin" || c[0] === "t_bottom") && !c[1].length) return;
       var d = el("div", "", el("h3", "", el("span", "", T(c[0])), el("span", "", num(c[1].length), " · ", num(pcs(c[1])))));
       c[1].slice(0, 40).forEach(function (o) { var x = btn("", "", function () { A.openOrder(o[O.no]); }); x.appendChild(frag(el("b", "", ltr("#" + o[O.no]), " " + o[O.name]), el("small", "", ltr("×" + o[O.pcs]), o[O.sum] ? " " + T("S") + " " + txt(o[O.sum]) : "", o[O.win] ? " " + T("W") + " " + txt(o[O.win]) : "", o[O.hinge] ? " · " + T("hinge") + " " + o[O.hinge] : ""), el("small", A.isLate(o) ? "bad" : "", show(o[O.appt])))); d.appendChild(x); });
       if (c[1].length > 40) d.appendChild(el("p", "hint", "+ " + (c[1].length - 40))); b.appendChild(d);

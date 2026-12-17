@@ -114,7 +114,8 @@
   };
 
   // ---------------------------------------------------------------- the workers' day: pieces, orders and the month so far (measuring is not in it)
-  var KIND = [["CUT", "Cutting"], ["STITCH", "Stitching"], ["HINGE", "Hinge / Zip"], ["EMBROIDERY", "Embroidery"]];
+  // finishing is not in it: the tailor's own step on pieces he stitched (never counted twice)
+  var KIND = [["CUT", "Cutting"], ["STITCH", "Stitching"], ["HINGE", "Hinge / Zip"], ["EMBROIDERY", "Embroidery"], ["BOTTOM", "Bottom cut"]];
   A.workSheet = function (day) {
     var from = day.slice(0, 8) + "01", who = {}, known = function (k) { return KIND.some(function (x) { return x[0] === k; }); }, word = function (k) { return KIND.filter(function (x) { return x[0] === k; })[0][1]; };
     function man(id) { return who[id] = who[id] || { id: id, name: A.empName(id), kinds: [], day: {}, orders: {}, total: 0, month: 0 }; }

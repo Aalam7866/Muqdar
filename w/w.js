@@ -17,7 +17,7 @@
       start: "Start work", going: "My work in progress", finish: "Finished", give: "Give back", since: "since {n}", took: "Time", what1: "Which work?", pick: "Choose summer or winter.", S: "Summer", W: "Winter", fresh1: "new", inWork: "with others: {n}", already: "You have this order in progress.", bellOn: "Sound: on", bellOff: "Sound: off", u: ["min", "h", "d"],
       todo: "Work for me", noTodo: "No open work.", late: "late", notCut: "not cut yet", more: "Show more", had: "My work on this order: {n}", scan: "Scan the barcode", aim: "Hold the paper's barcode in front of the camera.", noCam: "The camera did not open. Allow it, or type the number.", notNo: "This is not an order's barcode.", entries: "Payments, bonuses, deductions", day0: "Date", what: "For", sum: "Amount",
       money: { PAID: "Paid", BONUS: "Bonus", DED: "Deduction", ADV: "Advance", ADVBACK: "Advance paid back" },
-      kinds: { CUT: "Cutting", STITCH: "Stitching", HINGE: "Buttons", MEASURE: "Measuring", EMBROIDERY: "Embroidery", ARRIVE: "Arrived at the workshop" },
+      kinds: { CUT: "Cutting", STITCH: "Stitching", HINGE: "Buttons", MEASURE: "Measuring", EMBROIDERY: "Embroidery", BOTTOM: "Bottom cutting", FINISH: "Finishing (ready)", ARRIVE: "Arrived at the workshop" },
       payRows: ["Work", "Salary", "Extra pieces", "Bonus", "Deduction", "Absence", "Advance part", "Net", "Paid", "Left", "Advance left"],
       codes: { season: "Choose summer or winter.", sleft: "Only {n} left of this season.", off: "This link was stopped.", order: "Order not found or cancelled.", left: "Only {n} left on this order.", qty: "The pieces are not right.", day: "That day is not allowed.", fit: "No fitting piece is open on this order.", kind: "Your kind of work is not chosen. Tell the shop.", old: "Too old. Tell the shop.", gone: "This work was not found.", rules: "The shop's settings are not ready. Tell the shop.", error: "Something went wrong. Tell the shop." }
     },
@@ -29,7 +29,7 @@
       start: "ابدأ العمل", going: "عملي الجاري", finish: "انتهيت", give: "إرجاع", since: "منذ {n}", took: "الوقت", what1: "أي عمل؟", pick: "اختر صيفي أو شتوي.", S: "صيفي", W: "شتوي", fresh1: "جديد", inWork: "عند غيري: {n}", already: "هذا الطلب عندك في العمل الجاري.", bellOn: "الصوت: يعمل", bellOff: "الصوت: مغلق", u: ["د", "س", "يوم"],
       todo: "العمل المطلوب مني", noTodo: "لا يوجد عمل مفتوح.", late: "متأخر", notCut: "لم يُقص بعد", more: "عرض المزيد", had: "عملي في هذا الطلب: {n}", scan: "مسح الباركود", aim: "ضع باركود الورقة أمام الكاميرا.", noCam: "لم تفتح الكاميرا. اسمح بها أو اكتب الرقم.", notNo: "هذا ليس باركود طلب.", entries: "الدفعات والمكافآت والخصومات", day0: "التاريخ", what: "البيان", sum: "المبلغ",
       money: { PAID: "مدفوع", BONUS: "مكافأة", DED: "خصم", ADV: "سلفة", ADVBACK: "سداد سلفة" },
-      kinds: { CUT: "قص", STITCH: "خياطة", HINGE: "زرار", MEASURE: "مقاس", EMBROIDERY: "تطريز", ARRIVE: "وصل الورشة" },
+      kinds: { CUT: "قص", STITCH: "خياطة", HINGE: "زرار", MEASURE: "مقاس", EMBROIDERY: "تطريز", BOTTOM: "قص الذيل", FINISH: "التفنيش (جاهز)", ARRIVE: "وصل الورشة" },
       payRows: ["قيمة العمل", "الراتب", "القطع الزائدة", "مكافأة", "خصم", "غياب", "قسط السلفة", "الصافي", "المدفوع", "الباقي", "باقي السلفة"],
       codes: { season: "اختر صيفي أو شتوي.", sleft: "المتبقي من هذا الموسم {n} فقط.", off: "هذا الرابط موقوف.", order: "الطلب غير موجود أو ملغي.", left: "المتبقي في هذا الطلب {n} فقط.", qty: "عدد القطع غير صحيح.", day: "هذا اليوم غير مسموح.", fit: "لا توجد بروفة مطلوبة لهذا الطلب.", kind: "لم يُحدد نوع عملك. كلّم المحل.", old: "قديم. كلّم المحل.", gone: "لم يُعثر على هذا العمل.", rules: "إعدادات المحل غير جاهزة. كلّم المحل.", error: "حدث خطأ. كلّم المحل." }
     },
@@ -41,7 +41,7 @@
       start: "کام شروع کریں", going: "میرا جاری کام", finish: "مکمل", give: "واپس کریں", since: "{n} سے", took: "وقت", what1: "کون سا کام؟", pick: "گرمی یا سردی والا چنیں۔", S: "گرمی", W: "سردی", fresh1: "نیا", inWork: "دوسروں کے پاس: {n}", already: "یہ آرڈر آپ کے جاری کام میں ہے۔", bellOn: "آواز: چالو", bellOff: "آواز: بند", u: ["منٹ", "گھنٹے", "دن"],
       todo: "میرے لیے کام", noTodo: "کوئی کھلا کام نہیں۔", late: "لیٹ", notCut: "ابھی کٹا نہیں", more: "اور دکھائیں", had: "اس آرڈر میں میرا کام: {n}", scan: "بارکوڈ سکین کریں", aim: "کاغذ کا بارکوڈ کیمرے کے سامنے رکھیں۔", noCam: "کیمرہ نہیں کھلا۔ اجازت دیں یا نمبر لکھیں۔", notNo: "یہ آرڈر کا بارکوڈ نہیں ہے۔", entries: "ادائیگی، انعام، کٹوتی", day0: "تاریخ", what: "تفصیل", sum: "رقم",
       money: { PAID: "ادا شدہ", BONUS: "انعام", DED: "کٹوتی", ADV: "ایڈوانس", ADVBACK: "ایڈوانس واپس" },
-      kinds: { CUT: "کٹائی", STITCH: "سلائی", HINGE: "بٹن", MEASURE: "ناپ", EMBROIDERY: "کڑھائی", ARRIVE: "ورکشاپ پہنچا" },
+      kinds: { CUT: "کٹائی", STITCH: "سلائی", HINGE: "بٹن", MEASURE: "ناپ", EMBROIDERY: "کڑھائی", BOTTOM: "دامن کی کٹائی", FINISH: "فنشنگ (تیار)", ARRIVE: "ورکشاپ پہنچا" },
       payRows: ["کام", "تنخواہ", "زیادہ پیس", "انعام", "کٹوتی", "غیر حاضری", "ایڈوانس کی قسط", "کل", "ادا شدہ", "باقی", "باقی ایڈوانس"],
       codes: { season: "گرمی یا سردی والا چنیں۔", sleft: "اس موسم کے صرف {n} باقی ہیں۔", off: "یہ لنک بند ہے۔", order: "آرڈر نہیں ملا یا منسوخ ہے۔", left: "اس آرڈر میں صرف {n} باقی ہیں۔", qty: "تعداد صحیح نہیں۔", day: "اس دن کی اجازت نہیں۔", fit: "اس آرڈر میں ٹرائی والا پیس نہیں ہے۔", kind: "آپ کا کام نہیں چنا گیا۔ دکان کو بتائیں۔", old: "پرانا ہے۔ دکان کو بتائیں۔", gone: "یہ کام نہیں ملا۔", rules: "دکان کی سیٹنگ تیار نہیں۔ دکان کو بتائیں۔", error: "کچھ غلط ہوا۔ دکان کو بتائیں۔" }
     },
@@ -53,7 +53,7 @@
       start: "काम शुरू करें", going: "मेरा चालू काम", finish: "पूरा हुआ", give: "वापस करें", since: "{n} से", took: "समय", what1: "कौन सा काम?", pick: "गर्मी या सर्दी वाला चुनें।", S: "गर्मी", W: "सर्दी", fresh1: "नया", inWork: "दूसरों के पास: {n}", already: "यह ऑर्डर आपके चालू काम में है।", bellOn: "आवाज़: चालू", bellOff: "आवाज़: बंद", u: ["मिनट", "घंटे", "दिन"],
       todo: "मेरे लिए काम", noTodo: "कोई खुला काम नहीं।", late: "लेट", notCut: "अभी कटा नहीं", more: "और दिखाएँ", had: "इस ऑर्डर में मेरा काम: {n}", scan: "बारकोड स्कैन करें", aim: "कागज़ का बारकोड कैमरे के सामने रखें।", noCam: "कैमरा नहीं खुला। इजाज़त दें या नंबर लिखें।", notNo: "यह ऑर्डर का बारकोड नहीं है।", entries: "भुगतान, बोनस, कटौती", day0: "तारीख", what: "विवरण", sum: "रकम",
       money: { PAID: "दिया गया", BONUS: "बोनस", DED: "कटौती", ADV: "एडवांस", ADVBACK: "एडवांस वापस" },
-      kinds: { CUT: "कटाई", STITCH: "सिलाई", HINGE: "बटन", MEASURE: "नाप", EMBROIDERY: "कढ़ाई", ARRIVE: "वर्कशॉप पहुँचा" },
+      kinds: { CUT: "कटाई", STITCH: "सिलाई", HINGE: "बटन", MEASURE: "नाप", EMBROIDERY: "कढ़ाई", BOTTOM: "बॉटम कटाई", FINISH: "फ़िनिशिंग (तैयार)", ARRIVE: "वर्कशॉप पहुँचा" },
       payRows: ["काम", "तनख्वाह", "ज़्यादा पीस", "बोनस", "कटौती", "गैरहाज़िरी", "एडवांस की किस्त", "कुल", "दिया गया", "बाकी", "बाकी एडवांस"],
       codes: { season: "गर्मी या सर्दी वाला चुनें।", sleft: "इस मौसम के सिर्फ {n} बाकी हैं।", off: "यह लिंक बंद है।", order: "ऑर्डर नहीं मिला या कैंसिल है।", left: "इस ऑर्डर में सिर्फ {n} बाकी हैं।", qty: "पीस सही नहीं हैं।", day: "इस दिन की इजाज़त नहीं।", fit: "इस ऑर्डर में ट्रायल वाला पीस नहीं है।", kind: "आपका काम चुना नहीं गया। दुकान को बताएँ।", old: "पुराना है। दुकान को बताएँ।", gone: "यह काम नहीं मिला।", rules: "दुकान की सेटिंग तैयार नहीं। दुकान को बताएँ।", error: "कुछ गलत हुआ। दुकान को बताएँ।" }
     }
@@ -68,7 +68,9 @@
     both: ["Both", "الاثنان", "دونوں", "दोनों"], noRate: ["Price not set yet", "السعر لم يحدد بعد", "ریٹ ابھی طے نہیں", "रेट अभी तय नहीं"], date1: ["Day", "يوم", "دن", "दिन"], all1: ["All", "الكل", "سب", "सब"], find1: ["Search an order number", "ابحث برقم الطلب", "آرڈر نمبر تلاش کریں", "ऑर्डर नंबर खोजें"],
     none2: ["No work in this time.", "لا يوجد عمل في هذه الفترة.", "اس عرصے میں کوئی کام نہیں۔", "इस समय में कोई काम नहीं।"], old3: ["The single orders are kept for the last 3 months.", "تفاصيل الطلبات لآخر 3 أشهر فقط.", "آرڈر کی تفصیل صرف پچھلے 3 مہینے کی ہے۔", "ऑर्डर की जानकारी सिर्फ पिछले 3 महीने की है।"],
     newDay: ["Change the day", "تغيير اليوم", "دن بدلیں", "दिन बदलें"], rightDay: ["The right day of this work", "يوم العمل الصحيح", "اس کام کا صحیح دن", "इस काम का सही दिन"], otherDay: ["Choose another day.", "اختر يوماً آخر.", "دوسرا دن چنیں۔", "दूसरा दिन चुनें।"], given: ["Given to you", "استلمت", "آپ کو دیا گیا", "आपको दिया गया"],
-    mine2: ["Mine:", "لي:", "میرا:", "मेरा:"], doneAdd: ["Finished – add to my account", "انتهيت – أضف لحسابي", "مکمل – میرے حساب میں ڈالیں", "पूरा – मेरे खाते में जोड़ें"], perExtra: ["+{n} SAR each extra pc", "+{n} ر.س لكل قطعة زائدة", "+{n} ریال ہر زائد پیس پر", "+{n} रियाल हर ज़्यादा पीस पर"]
+    mine2: ["Mine:", "لي:", "میرا:", "मेरा:"], doneAdd: ["Finished – add to my account", "انتهيت – أضف لحسابي", "مکمل – میرے حساب میں ڈالیں", "पूरा – मेरे खाते में जोड़ें"], perExtra: ["+{n} SAR each extra pc", "+{n} ر.س لكل قطعة زائدة", "+{n} ریال ہر زائد پیس پر", "+{n} रियाल हर ज़्यादा पीस पर"],
+    wPrev: ["Waiting for the stitching / buttons", "بانتظار الخياطة / الزرار", "سلائی / بٹن کا انتظار", "सिलाई / बटन का इंतज़ार"], wBot: ["Waiting for the bottom cutting", "بانتظار قص الذيل", "دامن کی کٹائی کا انتظار", "बॉटम कटाई का इंतज़ार"],
+    botDone: ["Bottom", "الذيل", "دامن", "बॉटम"], finDone: ["Ready", "جاهز", "تیار", "तैयार"], noPay: ["Finishing is part of your stitching – no extra price", "التفنيش جزء من خياطتك – بدون سعر إضافي", "فنشنگ آپ کی سلائی کا حصہ ہے – الگ ریٹ نہیں", "फ़िनिशिंग आपकी सिलाई का हिस्सा है – अलग रेट नहीं"]
   };
   Object.keys(MORE).forEach(function (k) { ["en", "ar", "ur", "hi"].forEach(function (l, i) { WORDS[l][k] = MORE[k][i]; }); });
   var lang = P.kept("lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -78,7 +80,9 @@
 
   // ---------------------------------------------------------------- the shop's numbers (kept, so the app also opens without internet)
   var me = null, open = null, at = "", loading = false, offline = false;
-  var LEFT = { CUT: 1, STITCH: 2, HINGE: 4, MEASURE: 6, ARRIVE: 8, EMBROIDERY: 13 }, FIT = 10, FITCUT = 11, FITDONE = 12, DUE = 15, HELD = 16, SEAS = 17, WHO = 18, SHOP = 19;   // WorkLink.OrderRows + WorkerApps.OpenRows
+  var LEFT = { CUT: 1, STITCH: 2, HINGE: 4, MEASURE: 6, ARRIVE: 8, EMBROIDERY: 13, BOTTOM: 20, FINISH: 21 }, FIT = 10, FITCUT = 11, FITDONE = 12, DUE = 15, HELD = 16, SEAS = 17, WHO = 18, SHOP = 19, BOT = 22, FIN = 23;   // WorkLink.OrderRows + WorkerApps.OpenRows
+  // the steps after stitching (WorkLink.Flow): bottom cutting once stitched (and the buttons / embroidery done), the tailor's finishing after it = ready
+  function need(r, k) { return k === "BOTTOM" ? r[3] - (r[BOT] || 0) : k === "FINISH" ? r[3] - (r[FIN] || 0) : r[LEFT[k]] || 0; }
   var START = ["CUT", "STITCH", "HINGE", "EMBROIDERY"];   // WorkNow.CanStart
   function rate(k) { return me && me.rates && me.plan && me.plan[0] === "P" ? +me.rates[k] || 0 : 0; }
   function sar(v) { return frag(num(v), " " + T("sar")); }
@@ -112,7 +116,7 @@
   function mineNow(no) { return P.sum(me.now.filter(function (n) { return n[0] === no && n[1] === kind(); }), function (n) { return n[3]; }); }
   function others(r) { return Math.max(0, ((r[HELD] || {})[kind()] || 0) - mineNow(r[0])); }
   // pieces he may enter; freeOf: without the ones he has started himself
-  function leftOf(r) { return Math.max(0, r[LEFT[kind()]] - others(r) - sentQ(r[0], ["add"])); }
+  function leftOf(r) { return Math.max(0, (r[LEFT[kind()]] || 0) - others(r) - sentQ(r[0], ["add"])); }
   function freeOf(r) { return Math.max(0, leftOf(r) - mineNow(r[0]) - sentQ(r[0], ["start"])); }
   // an order of both seasons: what is left of each (cutting and stitching only)
   function seasons(r) {
@@ -142,7 +146,7 @@
     if (se && se.S > 0 && se.W > 0) { var bb = btn(T("both"), "chip", function () { season = "B"; two = { S: Math.floor(se.S), W: Math.floor(se.W) }; left(); }); bb.setAttribute("aria-pressed", String(season === "B")); sb.appendChild(bb); } else if (season === "B") season = "";
     twoBox(se);
     var rt = rate(kind()), pr = $("price"), q = season === "B" ? two.S + two.W : t.q; pr.hidden = !me || !me.rates || !me.plan || me.plan[0] !== "P" || !(q > 0); pr.textContent = "";
-    if (!pr.hidden) pr.appendChild(rt ? frag(num(q), " × ", num(rt), " = ", sar(q * rt)) : frag(T("noRate")));
+    if (!pr.hidden) pr.appendChild(kind() === "FINISH" ? frag(T("noPay")) : rt ? frag(num(q), " × ", num(rt), " = ", sar(q * rt)) : frag(T("noRate")));
     $("start").hidden = !me || START.indexOf(kind()) < 0;
     $("fitbox").hidden = !can; if (!can) $("fit").checked = false;
     $("save").textContent = sure && sure === t.no + "/" + t.q ? T("anyway") : T("save");
@@ -168,6 +172,7 @@
     var d = el("div", "prog"), part = function (w, done, of) { if (of > 0) { if (d.childNodes.length) d.appendChild(document.createTextNode(" · ")); d.appendChild(el("b", done >= of ? "full" : "", w + " ", ltr(P.txt(Math.max(0, done)) + "/" + P.txt(of)))); } };
     part(T("cut"), r[3] - r[LEFT.CUT], r[3]); part(T("sewn"), r[3] - r[LEFT.STITCH], r[3]);
     if (kind() === "HINGE") part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (kind() === "EMBROIDERY") part(WORDS[lang].kinds.EMBROIDERY, r[14] - r[13], r[14]);
+    if ((kind() === "BOTTOM" || kind() === "FINISH") && r[BOT] !== undefined) { if (r[5]) part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); part(T("botDone"), r[BOT], r[3]); if (kind() === "FINISH") part(T("finDone"), r[FIN], r[3]); }
     if (held(r)) d.appendChild(frag(" · " + T("busy") + " ", num(held(r))));
     return d;
   }
@@ -175,7 +180,9 @@
   function why(r) {
     var k = kind(), n = freeOf(r);
     if (n > 0 && ready(r, k, n) > 0) return "";
-    if (n <= 0) return others(r) > 0 ? T("wBusy") : "";
+    if (n <= 0 && others(r) > 0) return T("wBusy");
+    if (k === "BOTTOM" || k === "FINISH") return n <= 0 && need(r, k) > 0 ? T(k === "BOTTOM" ? "wPrev" : "wBot") : "";
+    if (n <= 0) return "";
     return T(k === "STITCH" ? "wCut" : k === "HINGE" ? "wSew" : "wTail");
   }
   function about(r) {
@@ -220,7 +227,7 @@
     if (box.hidden) return;
     var all = open.map(function (r) {
       var n = freeOf(r), can = ready(r, kind(), n);
-      return { no: r[0], r: r, n: can, left: r[LEFT[kind()]], d: P.dayOf(r[DUE]), fresh: fresh[kind() + r[0]] };
+      return { no: r[0], r: r, n: can, left: need(r, kind()), d: P.dayOf(r[DUE]), fresh: fresh[kind() + r[0]] };
     }).filter(function (x) { return x.left > 0; }).sort(function (a, b) { return (b.n > 0) - (a.n > 0) || (a.d || "9").localeCompare(b.d || "9") || a.no - b.no; });
     var mine = all.filter(function (x) { return x.n > 0; }), on = olist || (mine.length ? "me" : "all"), list = on === "me" ? mine : all, bar = el("div", "bar");
     box.appendChild(el("h2", "", T("todo")));
@@ -249,7 +256,7 @@
   function bell() { return P.kept("bell") !== "0"; }
   function news() {
     var now = [], had = null;
-    me.kinds.forEach(function (k) { open.forEach(function (r) { if (ready(r, k, r[LEFT[k]] - ((r[HELD] || {})[k] || 0)) > 0) now.push(k + r[0]); }); });
+    me.kinds.forEach(function (k) { open.forEach(function (r) { if (ready(r, k, (r[LEFT[k]] || 0) - ((r[HELD] || {})[k] || 0)) > 0) now.push(k + r[0]); }); });
     try { had = JSON.parse(P.kept("seen") || "null"); } catch (e) { }
     P.keep("seen", JSON.stringify(now));
     if (!had) return;   // the first time everything is new
@@ -368,11 +375,12 @@
   var fmode = "month", fday = "", fmonth = "";   // his work of: a day, a month, everything
   function tot(text, v, cls) { return el("div", "tot " + (cls || ""), el("span", "", text), el("b", "", v)); }
   function payOf(m) { return (me.pay || []).filter(function (p) { return p[0] === m; })[0]; }   // [month, work, salary, extra, bonus, deduction, absence, advance part, net, paid, left, advance left]
-  function monthPcs() { var m = day().slice(0, 7); return P.sum(me.kinds, function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }); }
+  function counted() { return me.kinds.filter(function (k) { return k !== "FINISH"; }); }   // finishing: his own pieces again, never counted twice
+  function monthPcs() { var m = day().slice(0, 7); return P.sum(counted(), function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }); }
   function head() {   // this month at a glance
     var m = day().slice(0, 7), s = $("sum"), g = $("goal"), p = payOf(m), month = function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }, box = function (v, t, c) { return el("div", c || "", el("b", "", v), el("span", "", t)); };
     s.textContent = g.textContent = ""; s.hidden = false;
-    var pcs = P.sum(me.kinds, month);
+    var pcs = P.sum(counted(), month);
     if (me.kinds.length > 1) me.kinds.slice(0, 3).forEach(function (k) { s.appendChild(box(num(month(k)), frag(WORDS[lang].kinds[k], rate(k) ? frag(" · ", sar(month(k) * rate(k))) : ""))); }); else s.appendChild(box(num(pcs), T("monthPcs")));
     if (p) { s.appendChild(box(num(p[1] + p[2] + p[3] + p[4]), T("earned"))); s.appendChild(box(num(p[10]), T("toGet"), "get")); }
     s.style.gridTemplateColumns = "repeat(" + (s.children.length === 4 ? 2 : Math.min(3, s.children.length)) + ",minmax(0,1fr))";
