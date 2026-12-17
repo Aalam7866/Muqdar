@@ -67,7 +67,8 @@
     wCut: ["Waiting for the cutting", "بانتظار القص", "کٹائی کا انتظار", "कटाई का इंतज़ार"], wSew: ["Waiting for the stitching to finish", "بانتظار انتهاء الخياطة", "سلائی مکمل ہونے کا انتظار", "सिलाई पूरी होने का इंतज़ार"], wTail: ["Waiting for the tailor to start", "بانتظار بدء الخياطة", "سلائی شروع ہونے کا انتظار", "सिलाई शुरू होने का इंतज़ार"], wBusy: ["The rest is in work with others", "الباقي عند عمال آخرين", "باقی دوسروں کے پاس ہے", "बाकी दूसरों के पास है"],
     both: ["Both", "الاثنان", "دونوں", "दोनों"], noRate: ["Price not set yet", "السعر لم يحدد بعد", "ریٹ ابھی طے نہیں", "रेट अभी तय नहीं"], date1: ["Day", "يوم", "دن", "दिन"], all1: ["All", "الكل", "سب", "सब"], find1: ["Search an order number", "ابحث برقم الطلب", "آرڈر نمبر تلاش کریں", "ऑर्डर नंबर खोजें"],
     none2: ["No work in this time.", "لا يوجد عمل في هذه الفترة.", "اس عرصے میں کوئی کام نہیں۔", "इस समय में कोई काम नहीं।"], old3: ["The single orders are kept for the last 3 months.", "تفاصيل الطلبات لآخر 3 أشهر فقط.", "آرڈر کی تفصیل صرف پچھلے 3 مہینے کی ہے۔", "ऑर्डर की जानकारी सिर्फ पिछले 3 महीने की है।"],
-    newDay: ["Change the day", "تغيير اليوم", "دن بدلیں", "दिन बदलें"], rightDay: ["The right day of this work", "يوم العمل الصحيح", "اس کام کا صحیح دن", "इस काम का सही दिन"], otherDay: ["Choose another day.", "اختر يوماً آخر.", "دوسرا دن چنیں۔", "दूसरा दिन चुनें।"], given: ["Given to you", "استلمت", "آپ کو دیا گیا", "आपको दिया गया"]
+    newDay: ["Change the day", "تغيير اليوم", "دن بدلیں", "दिन बदलें"], rightDay: ["The right day of this work", "يوم العمل الصحيح", "اس کام کا صحیح دن", "इस काम का सही दिन"], otherDay: ["Choose another day.", "اختر يوماً آخر.", "دوسرا دن چنیں۔", "दूसरा दिन चुनें।"], given: ["Given to you", "استلمت", "آپ کو دیا گیا", "आपको दिया गया"],
+    mine2: ["Mine:", "لي:", "میرا:", "मेरा:"], doneAdd: ["Finished – add to my account", "انتهيت – أضف لحسابي", "مکمل – میرے حساب میں ڈالیں", "पूरा – मेरे खाते में जोड़ें"], perExtra: ["+{n} SAR each extra pc", "+{n} ر.س لكل قطعة زائدة", "+{n} ریال ہر زائد پیس پر", "+{n} रियाल हर ज़्यादा पीस पर"]
   };
   Object.keys(MORE).forEach(function (k) { ["en", "ar", "ur", "hi"].forEach(function (l, i) { WORDS[l][k] = MORE[k][i]; }); });
   var lang = P.kept("lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -274,16 +275,30 @@
     var box = $("going"), list = me ? me.now : [];
     box.textContent = ""; box.hidden = !list.length;
     if (box.hidden) return;
-    box.appendChild(el("h2", "", T("going")));
+    box.appendChild(el("h2", "", T("going"), " ", ltr("(" + P.txt(list.length) + ")")));
     list.forEach(function (n) {
-      var busy = P.queue().some(function (x) { return (x.k === "drop" || x.k === "add") && x.v.o === n[0] && x.v.k === n[1] && x.v.s === n[2] && (x.st === "wait" || x.st === "sent"); });
+      if (n[1] === "STITCH") { box.appendChild(tailor(n)); return; }
       var or = orderRow(n[0]), about = frag(ltr(label(n[0])), or && or[WHO] ? " " + or[WHO] : "", " – ", num(n[3]), " " + T("pcs"), n[2] ? " – " + T(n[2]) : "");
-      var a = btn(T("finish"), "done", function () { finish(n); }), b = btn(T("give"), "", function () {
-        P.ask(T("give"), [{ type: "info", label: frag(ltr("#" + n[0]), " – ", num(n[3]), " " + T("pcs")) }], { ok: T("give"), cancel: T("back"), number: T("number") }, null, function () { P.send("drop", { o: n[0], k: n[1], s: n[2] }, T("give") + " #" + n[0]); });
-      });
-      a.disabled = b.disabled = busy;
+      var a = btn(T("finish"), "done", function () { finish(n); }), b = btn(T("give"), "", function () { giveBack(n); });
+      a.disabled = b.disabled = isBusy(n);
       box.appendChild(el("div", "now", el("div", "", el("b", "", about), or ? el("div", "", due(or)) : null, el("div", "m", (me.kinds.length > 1 ? WORDS[lang].kinds[n[1]] + " · " : "") + T("since", span((Date.now() - Date.parse(n[4])) / 60000)))), el("div", "acts", a, b)));
     });
+  }
+  function isBusy(n) { return P.queue().some(function (x) { return (x.k === "drop" || x.k === "add") && x.v.o === n[0] && x.v.k === n[1] && x.v.s === n[2] && (x.st === "wait" || x.st === "sent"); }); }
+  function giveBack(n) { P.ask(T("give"), [{ type: "info", label: frag(ltr("#" + n[0]), " – ", num(n[3]), " " + T("pcs")) }], { ok: T("give"), cancel: T("back"), number: T("number") }, null, function () { P.send("drop", { o: n[0], k: n[1], s: n[2] }, T("give") + " #" + n[0]); }); }
+  // a tailor's order in hand: the order's summer / winter and how much is cut, his part, the customer, what it brings him
+  function tailor(n) {
+    var or = orderRow(n[0]), x = or && or[SEAS], tags = el("div", "tl2"), ico = { S: "☀ ", W: "❄ " };
+    if (x) ["S", "W"].forEach(function (k, i) { if (x[i] > 0) tags.appendChild(el("span", "pill " + k, ico[k] + T(k) + " ", num(x[i]), x.length > 2 ? frag(" · ✂ ", ltr(P.txt(x[2 + i]) + "/" + P.txt(x[i]))) : null)); });
+    tags.appendChild(el("span", "pill mine", "🧵 " + T("mine2") + " ", n[2] ? ico[n[2]] + T(n[2]) + " " : "", num(n[3])));
+    var money = 0, pl = me.plan;
+    if (pl && pl[0] === "P") money = rate("STITCH") * n[3];
+    else if (pl && pl[0] === "T" && pl[2] > 0 && pl[3] > 0) { var pcs = monthPcs(); money = (Math.max(0, pcs + n[3] - pl[2]) - Math.max(0, pcs - pl[2])) * pl[3]; }   // only the pieces past the target bring extra
+    var about = [or && or[WHO] ? or[WHO] : "", or ? frag(num(or[3]), " " + T("pcs")) : "", frag(num(n[3]), " " + T("pcs")), money > 0 ? el("b", "", sar(money)) : ""].filter(Boolean), line = el("div", "tl3");
+    about.forEach(function (p, i) { if (i) line.appendChild(document.createTextNode(" · ")); line.appendChild(typeof p === "string" ? el("span", "who", p) : p); });
+    var a = btn("✓ " + T("doneAdd"), "done", function () { finish(n); }), b = btn(T("give"), "", function () { giveBack(n); });
+    a.disabled = b.disabled = isBusy(n);
+    return el("div", "now tl", el("div", "l1", el("b", "", ltr(label(n[0]))), or ? due(or) : null), tags, line, el("div", "m", T("since", span((Date.now() - Date.parse(n[4])) / 60000))), el("div", "acts", a, b));
   }
   function finish(n) {
     var r = orderRow(n[0]), fit = r && r[FIT] && (n[1] === "CUT" ? !r[FITCUT] && !r[FITDONE] : n[1] === "STITCH" && !r[FITDONE]);
@@ -353,6 +368,7 @@
   var fmode = "month", fday = "", fmonth = "";   // his work of: a day, a month, everything
   function tot(text, v, cls) { return el("div", "tot " + (cls || ""), el("span", "", text), el("b", "", v)); }
   function payOf(m) { return (me.pay || []).filter(function (p) { return p[0] === m; })[0]; }   // [month, work, salary, extra, bonus, deduction, absence, advance part, net, paid, left, advance left]
+  function monthPcs() { var m = day().slice(0, 7); return P.sum(me.kinds, function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }); }
   function head() {   // this month at a glance
     var m = day().slice(0, 7), s = $("sum"), g = $("goal"), p = payOf(m), month = function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }, box = function (v, t, c) { return el("div", c || "", el("b", "", v), el("span", "", t)); };
     s.textContent = g.textContent = ""; s.hidden = false;
@@ -362,7 +378,7 @@
     s.style.gridTemplateColumns = "repeat(" + (s.children.length === 4 ? 2 : Math.min(3, s.children.length)) + ",minmax(0,1fr))";
     var pl = me.plan; g.hidden = !pl || pl[0] === "P"; if (g.hidden) return;
     var of = pl[0] === "T" ? pl[2] : 0;
-    g.appendChild(el("p", "", T("salary") + " ", sar(pl[1]), of ? frag(" · " + T("goal") + " ", num(of), " " + T("pcs")) : ""));
+    g.appendChild(el("p", "", T("salary") + " ", sar(pl[1]), of ? frag(" · " + T("goal") + " ", num(of), " " + T("pcs")) : "", of && pl[3] > 0 ? " · " + T("perExtra", P.txt(pl[3])) : ""));
     if (of) { var bar = el("i"); bar.style.width = Math.min(100, Math.round(pcs / of * 100)) + "%"; g.appendChild(el("div", "track", bar)); g.appendChild(el("span", "m", ltr(P.txt(pcs) + " / " + P.txt(of)), " · " + (pcs < of ? T("goalLeft", P.txt(of - pcs)) : T("extra", P.txt(pcs - of)) + (pl[3] ? " × " + P.txt(pl[3]) : "")))); }
   }
   function filters() {

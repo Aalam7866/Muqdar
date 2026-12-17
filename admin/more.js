@@ -498,6 +498,51 @@
     });
   };
 
+  // ---------------------------------------------------------------- the tailors: one card each, like their own app's "My work"
+  function isTailor(e) { var m = data().meta.emps.filter(function (x) { return x[0] === e[E.no]; })[0]; return !!m && (m[4] || [m[3]]).indexOf("STITCH") >= 0; }
+  SCREENS.tailors = function (main) {
+    main.appendChild(A.title(T("tailors")));
+    if (!A.need(["mon"])) { main.appendChild(A.waiting()); return; }
+    var months = [today().slice(0, 7)].concat(data().pay.map(function (x) { return x[S.ym]; })).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse();
+    if (months.indexOf(ui.tlm) < 0) ui.tlm = months[0];
+    if (months.length > 1) main.appendChild(A.chips(months.map(function (m) { return [m, ltr(m.slice(5) + "-" + m.slice(0, 4))]; }), ui.tlm, function (m) { ui.tlm = m; A.draw(); }));
+    var ym = ui.tlm, thisMonth = ym === today().slice(0, 7), allNow = data().meta.now || [];
+    var list = mine(data().mon.who, E.br).filter(function (e) { return e[E.st] === "active" && isTailor(e); });
+    var info = list.map(function (e) {
+      var no = e[E.no], p = data().pay.filter(function (x) { return x[S.emp] === no && x[S.ym] === ym; })[0], mw = data().work.filter(function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym; });
+      return { e: e, p: p, pcs: p ? p[S.pcs] : sum(mw, function (w) { return w[W.qty]; }), now: thisMonth ? allNow.filter(function (x) { return x[N.emp] === no; }) : [] };
+    }).sort(function (a, b) { return b.now.length - a.now.length || b.pcs - a.pcs; });
+    if (!info.length) { main.appendChild(el("p", "empty", T("noTailors"))); return; }
+    var inHand = sum(info, function (t) { return sum(t.now, function (x) { return x[N.qty]; }); });
+    main.appendChild(grid([tile(T("tailors"), num(info.length)), tile(T("monthPcs") + " " + ym.slice(5) + "-" + ym.slice(0, 4), num(sum(info, function (t) { return t.pcs; }))), thisMonth ? tile(T("inHandNow"), num(inHand), frag(num(info.filter(function (t) { return !t.now.length; }).length), " " + T("freeNow"))) : null,
+      tile(T("toGet"), num(sum(info, function (t) { return t.p ? t.p[S.left] : 0; })), null, "small")]));
+    var box = el("div", "tlg");
+    info.forEach(function (t) {
+      var e = t.e, p = t.p, c = el("section", "tlc"), tg = e[E.tg], bp = e[E.bp];
+      var head = el("div", "tlh", el("b", "", e[E.name]), data().meta.branches.length > 1 && A.branchOf(e[E.br]) ? el("small", "hint", A.branchName(e[E.br])) : null, thisMonth ? el("span", t.now.length ? "tag a" : "tag g", t.now.length ? "⏳ " + T("inHand") + " " + t.now.length : T("freeNow")) : null);
+      var go = btn(T("details"), "", function () { ui.sv = "active"; ui.tym = ym; ui.emp = e[E.no]; A.go("team"); }); go.setAttribute("aria-label", T("details") + " – " + e[E.name]); head.appendChild(go);
+      c.appendChild(head);
+      c.appendChild(el("div", "tls", el("div", "", el("b", "", num(t.pcs)), el("span", "", T("pieceN"))), p ? el("div", "", el("b", "", num(p[S.work] + p[S.basic] + p[S.com] + p[S.bonus])), el("span", "", T("earned"))) : null, p ? el("div", "get", el("b", "", num(p[S.left])), el("span", "", T("toGet"))) : null));
+      if (tg > 0 || e[E.bs] > 0) {
+        var g = el("div", "tlgoal", el("p", "", e[E.bs] > 0 ? frag("💰 " + T("salary") + " ", num(e[E.bs])) : "", tg > 0 ? frag(e[E.bs] > 0 ? " · " : "", "🎯 " + T("targetOf") + " ", num(tg), " " + T("pieceN")) : "", tg > 0 && bp > 0 ? " · +" + txt(bp) + " " + T("eachExtra") : ""));
+        if (tg > 0) { var pb = el("span", "pb"), pu = el("u"); pu.style.width = Math.min(100, t.pcs / tg * 100) + "%"; pb.appendChild(pu); g.appendChild(pb); g.appendChild(el("small", "hint", ltr(txt(t.pcs) + " / " + txt(tg)), " · ", t.pcs < tg ? T("toTarget") + " " + txt(tg - t.pcs) : T("overTarget") + " " + txt(t.pcs - tg))); }
+        c.appendChild(g);
+      }
+      t.now.forEach(function (x) {
+        var o = A.orderOf(x[N.order]), late = o && A.isLate(o), j = el("div", "tlj");
+        j.appendChild(el("div", "tlh", A.orderLink(x[N.order]), o ? el("span", late ? "bad" : "hint", show(o[O.appt]), late ? " " + T("late") : "") : null));
+        var tags = el("div", "");
+        if (o) { if (o[O.sum]) tags.appendChild(el("span", "tag y", "☀ " + T("S") + " " + txt(o[O.sum]))); if (o[O.win]) tags.appendChild(el("span", "tag y", "❄ " + T("W") + " " + txt(o[O.win]))); tags.appendChild(el("span", "tag n", "✂ ", ltr(txt(o[O.cut]) + "/" + txt(o[O.pcs])))); }
+        tags.appendChild(el("span", "tag g", "🧵 " + (x[N.kind] === "STITCH" ? T("mineNow") : K(x[N.kind])) + " ", x[N.season] ? (x[N.season] === "S" ? "☀ " : "❄ ") + T(x[N.season]) + " " : "", ltr(txt(x[N.qty]))));
+        j.appendChild(tags);
+        j.appendChild(el("small", "hint", o ? o[O.name] + " · " : "", o ? frag(num(o[O.pcs]), " " + T("pieceN") + " · ") : "", T("since2") + " " + A.span((Date.now() - Date.parse(x[N.at])) / 60000)));
+        c.appendChild(j);
+      });
+      box.appendChild(c);
+    });
+    main.appendChild(box);
+  };
+
   // ---------------------------------------------------------------- the work, line by line
   // the old admin page's work log: one line an order, who cut / stitched / did the rest, how many and when
   function byOrder(box, a) {
