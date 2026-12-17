@@ -161,15 +161,47 @@
       { k: "vat", label: T("vatNo"), type: "text", value: c ? c[C.vat] : "" }, { k: "n", label: T("notes"), type: "area", value: c ? c[C.note] : "" }, { k: "f", label: T("sameMobile"), type: "check" }],
       function (v) { v.mob = P.digits(v.mob); v.mob2 = P.digits(v.mob2); return v.name ? null : T("typeName"); }, c ? "cedit" : "cnew", c ? { cu: c[C.no] } : { b: A.homeBranch() }, function (v) { return v.name + " " + v.mob; });
   }
+  /* new customers month by month, as the old admin page had it: new = his first order was that month (all years); returning, who ordered and
+     orders come from the orders on the page (the last 400 days), older months show "—"; added = put in Active that month; then who came most */
+  function freshCust(main, all) {
+    var t = today(), cut = add(t, -399).slice(0, 7), by = {}, mk = function (m) { return by[m] = by[m] || { nw: 0, ret: 0, act: 0, orders: 0, reg: 0, list: [], who: {} }; }, first = {};
+    all.forEach(function (c) { first[c[C.no]] = (c[C.first] || "").slice(0, 7); if (first[c[C.no]]) { var x = mk(first[c[C.no]]); x.nw++; x.list.push(c); } if (c[C.made]) mk(String(c[C.made]).slice(0, 7)).reg++; });
+    mine(data().orders, O.br).forEach(function (o) { if (o[O.off]) return; var m = dayOf(o[O.date]).slice(0, 7), x = mk(m); x.orders++; if (!x.who[o[O.cust]]) { x.who[o[O.cust]] = 1; x.act++; if (first[o[O.cust]] && first[o[O.cust]] < m) x.ret++; } });
+    var months = Object.keys(by).filter(function (m) { return /^\d{4}-\d\d$/.test(m); }).sort().reverse(), years = months.map(function (m) { return m.slice(0, 4); }).filter(function (y, i, a) { return a.indexOf(y) === i; });
+    if (!months.length) { main.appendChild(el("p", "empty", T("empty"))); return; }
+    if (!ui.ncy || (ui.ncy !== "*" && years.indexOf(ui.ncy) < 0)) ui.ncy = years[0];
+    var lm = add(t.slice(0, 7) + "-01", -1).slice(0, 7), y12 = months.filter(function (m) { return m < t.slice(0, 7); }).slice(0, 12), L = months.filter(function (m) { return ui.ncy === "*" || m.slice(0, 4) === ui.ncy; });
+    var g = function (m, k) { return by[m] ? by[m][k] : 0; }, total = function (k) { return sum(L, function (m) { return by[m][k]; }); }, old = function (m) { return m <= cut; };
+    main.appendChild(grid([tile(T("thisMonth2"), num(g(t.slice(0, 7), "nw")), ltr(t.slice(0, 7)), "good"), tile(T("lastMonth2"), num(g(lm, "nw")), ltr(lm)), tile(T("avgMonth"), num(y12.length ? Math.round(sum(y12, function (m) { return by[m].nw; }) / y12.length) : 0), T("last12")),
+      tile(ui.ncy === "*" ? T("allYears") : ui.ncy, num(total("nw")), T("newCust2")), tile(T("customers"), num(all.length), frag(num(all.filter(function (c) { return c[C.n] > 0; }).length), " " + T("ordersN")), "gold")]));
+    main.appendChild(A.chips(years.map(function (y) { return [y, ltr(y)]; }).concat([["*", T("allYears")]]), ui.ncy, function (y) { ui.ncy = y; ui.ncm = ""; A.draw(); }));
+    var top = Math.max.apply(null, L.map(function (m) { return by[m].nw; }).concat([1])), shown = L.filter(function (m) { return by[m].nw || !old(m); });
+    var mt = table([[T("monthOf")], [T("newCust2"), 1], [""], [T("retCust"), 1], [T("actCust"), 1], [T("ordersN"), 1], [T("addedCust"), 1]], shown.map(function (m) {
+      var x = by[m], b = el("span", "hb"), i = el("i"), u = el("u"); u.style.width = Math.max(1, x.nw / top * 100) + "%"; i.appendChild(u); b.appendChild(i); b.style.minWidth = "80px";
+      return [btn((ui.ncm === m ? "▾ " : "▸ ") + m.slice(5) + "-" + m.slice(0, 4), "lk", function () { ui.ncm = ui.ncm === m ? "" : m; A.draw(); }), num(x.nw), b, old(m) ? "—" : num(x.ret), old(m) ? "—" : num(x.act), old(m) ? "—" : num(x.orders), num(x.reg)];
+    }), [T("total"), num(total("nw")), "", num(sum(shown, function (m) { return old(m) ? 0 : by[m].ret; })), "", num(sum(shown, function (m) { return old(m) ? 0 : by[m].orders; })), num(total("reg"))]);
+    main.appendChild(A.tools(T("newByMonth") + " " + (ui.ncy === "*" ? T("allYears") : ui.ncy), mt)); main.appendChild(mt);
+    if (shown.some(old)) main.appendChild(hint(T("oldData")));
+    if (ui.ncm && by[ui.ncm]) {
+      var nl = by[ui.ncm].list.slice().sort(function (a, b) { return (a[C.first] < b[C.first] ? -1 : 1); });
+      main.appendChild(el("h2", "", T("newList") + " " + ui.ncm + " (" + nl.length + ")"));
+      var lt = table([["#", 1], [T("no2")], [T("custName")], [T("mobile")], [T("firstO")], [T("allOrders"), 1]], nl.map(function (c, i) { return [num(i + 1), ltr(String(c[C.no])), c[C.name], ltr(c[C.mob] || "—"), show(c[C.first]), num(c[C.n])]; }));
+      main.appendChild(A.tools(T("newList") + " " + ui.ncm, lt)); main.appendChild(lt);
+    }
+    // who came most: all years = all his orders; a year = his orders that year on the page
+    var inYear = {}; if (ui.ncy !== "*") mine(data().orders, O.br).forEach(function (o) { if (!o[O.off] && dayOf(o[O.date]).slice(0, 4) === ui.ncy) inYear[o[O.cust]] = (inYear[o[O.cust]] || 0) + 1; });
+    var rep = all.map(function (c) { return [c, ui.ncy === "*" ? c[C.n] : inYear[c[C.no]] || 0]; }).filter(function (x) { return x[1] >= 1 && x[0][C.n] >= 2; }).sort(function (a, b) { return b[1] - a[1] || b[0][C.n] - a[0][C.n] || b[0][C.net] - a[0][C.net]; });
+    main.appendChild(el("h2", "", T("repCust") + " · " + (ui.ncy === "*" ? T("allYears") : ui.ncy) + " (" + rep.length + ")"));
+    if (!rep.length) { main.appendChild(el("p", "empty", T("empty"))); return; }
+    var rt = table([["#", 1], [T("no2")], [T("custName")], [T("mobile")], [T("ordersN") + (ui.ncy === "*" ? "" : " " + ui.ncy), 1], [T("allOrders"), 1], [T("sales"), 1], [T("firstO")], [T("lastO")]], rep.slice(0, ui.n).map(function (x, i) { var c = x[0]; return [num(i + 1), ltr(String(c[C.no])), c[C.name], ltr(c[C.mob] || "—"), num(x[1]), num(c[C.n]), num(c[C.net]), show(c[C.first]), show(c[C.last])]; }));
+    main.appendChild(A.tools(T("repCust"), rt)); main.appendChild(rt); more(main, rep, ui.n);
+  }
   SCREENS.cust = function (main) {
     main.appendChild(A.title(T("cust"), can() ? btn("+ " + T("newCust"), "go", function () { custForm(null); }) : null));
     if (!A.need(["cust"])) { main.appendChild(A.waiting()); return; }
     var v = ui.cv || "every"; main.appendChild(A.chips([["every", T("every")], ["debt", T("unpaid")], ["top", T("topCust")], ["fresh", T("newByMonth")], ["block", T("blocked")]], v, function (k) { ui.cv = k; ui.n = 40; A.draw(); }));
     var all = mine(data().cust, C.br), debt = {}; data().orders.forEach(function (o) { if (owes(o) > 0.5) debt[o[O.cust]] = (debt[o[O.cust]] || 0) + owes(o); });
-    if (v === "fresh") {
-      var by = {}; all.forEach(function (c) { var m = (c[C.first] || c[C.made] || "").slice(0, 7); if (m) { by[m] = by[m] || [0, 0]; by[m][0]++; if (c[C.n] > 1) by[m][1]++; } });
-      main.appendChild(table([[T("monthOf")], [T("newCust2"), 1], [T("cameBack"), 1]], Object.keys(by).sort().reverse().slice(0, 24).map(function (m) { return [ltr(m), num(by[m][0]), num(by[m][1])]; }))); return;
-    }
+    if (v === "fresh") { freshCust(main, all); return; }
     var list = el("div"); main.appendChild(el("div", "bar", A.search("cq", T("findCust"), fill))); main.appendChild(list);
     function fill() {
       var f = A.finder(ui.cq), a = all.filter(function (c) { return (!f || f(c[C.no], c[C.name], c[C.mob], c[C.mob2])) && (v !== "debt" || debt[c[C.no]]) && (v !== "block" || c[C.block]); });
@@ -419,11 +451,14 @@
     }) : null));
     if (!A.need(["mon"])) { main.appendChild(A.waiting()); return; }
     var v = ui.sv || "active"; main.appendChild(A.chips([["active", T("st_active")], ["leave", T("st_leave")], ["stopped", T("st_stopped")]], v, function (k) { ui.sv = k; A.draw(); }));
-    var ym = today().slice(0, 7), list = mine(data().mon.who, E.br).filter(function (e) { return e[E.st] === v; });
+    var months = [today().slice(0, 7)].concat(data().pay.map(function (x) { return x[S.ym]; })).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse();
+    if (months.indexOf(ui.tym) < 0) ui.tym = months[0];
+    if (months.length > 1) main.appendChild(A.chips(months.map(function (m) { return [m, ltr(m.slice(5) + "-" + m.slice(0, 4))]; }), ui.tym, function (m) { ui.tym = m; A.draw(); }));
+    var ym = ui.tym, list = mine(data().mon.who, E.br).filter(function (e) { return e[E.st] === v; });
     if (!list.length) main.appendChild(el("p", "empty", T("empty")));
     list.forEach(function (e) {
       var no = e[E.no], p = data().pay.filter(function (x) { return x[S.emp] === no && x[S.ym] === ym; })[0], d = el("details"), done = sum(data().work, function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym ? w[W.qty] : 0; });
-      d.appendChild(el("summary", "", el("b", "", e[E.name]), el("span", "e", el("span", "tag", roleName(e[E.role]))), el("span", "m", T("month") + ": ", num(done), " " + T("pieceN") + (data().meta.branches.length > 1 && A.branchOf(e[E.br]) ? " · " + A.branchName(e[E.br]) : "")), el("span", "e m", p ? frag(T("left") + " ", num(p[S.left])) : "")));
+      d.appendChild(el("summary", "", el("b", "", e[E.name]), el("span", "e", el("span", "tag", roleName(e[E.role]))), el("span", "m", ltr(ym.slice(5) + "-" + ym.slice(0, 4)), ": ", num(done), e[E.tg] > 0 ? frag(" / ", num(e[E.tg])) : "", " " + T("pieceN") + (data().meta.branches.length > 1 && A.branchOf(e[E.br]) ? " · " + A.branchName(e[E.br]) : "")), el("span", "e m", p ? frag(T("left") + " ", num(p[S.left])) : "")));
       function fill() {
         if (d.children.length > 1) return;
         var i = el("div", "in"), l = el("dl"), row = function (k, x) { if (x) { l.appendChild(el("dt", "", T(k))); l.appendChild(el("dd", "", x)); } }, b = el("div", "bar acts"), mob = A.mobOf(e[E.ph]);
@@ -435,7 +470,12 @@
         }
         b.appendChild(btn(T("printSlip"), "", function () { A.print(e[E.name] + " – " + ym, account(no, ym)); }));
         if (can()) b.appendChild(btn(T("edit"), "", function () { empForm(e); }));
-        i.appendChild(l); i.appendChild(b); appBar(i, e);
+        i.appendChild(l);
+        if (e[E.tg] > 0) {   // the month's pieces against his target
+          var tg = el("div", "grid"), tt = A.tile(T("targetOf") + " " + ym, frag(num(done), " / ", num(e[E.tg])), Math.round(done / e[E.tg] * 100) + "%", "small " + (done >= e[E.tg] ? "good" : "")), pb = el("span", "pb"), pu = el("u");
+          pu.style.width = Math.min(100, done / e[E.tg] * 100) + "%"; pb.appendChild(pu); tt.appendChild(pb); tg.appendChild(tt); i.appendChild(tg);
+        }
+        i.appendChild(b); appBar(i, e);
         if (e[E.st] !== "stopped") A.workerActs(i, no);
         var two = el("div", "cols"), left = el("div", "", el("h3", "", T("pay") + " " + ym), account(no, ym)), right = el("div", "", el("h3", "", T("attendance")), attGrid(no)); two.appendChild(left); two.appendChild(right); i.appendChild(two);
         var lines = data().mon.lines.filter(function (x) { return x[L.emp] === no; });
@@ -443,6 +483,13 @@
           var del = can() && (x[L.kind] === "DED" || x[L.kind] === "BONUS") ? btn("✕", "x", function () { ask(T("takeOff") + " – " + e[E.name], [{ type: "info", label: T("mk_" + x[L.kind]) + " " + txt(x[L.a]) + " – " + x[L.why] }], null, "mdel", { id: x[L.id] }, function () { return txt(x[L.a]); }); }) : ""; if (del) del.setAttribute("aria-label", T("takeOff"));
           return [show(x[L.day]), ltr(x[L.ym]), T("mk_" + x[L.kind]), num(x[L.a]), frag(x[L.why], x[L.order] ? " #" + x[L.order] : ""), del];
         }))); }
+        // the month's work, line by line, with what is in his hands now (⏳)
+        var mw = data().work.filter(function (w) { return w[W.emp] === no && w[W.day].slice(0, 7) === ym; }), now = (data().meta.now || []).filter(function (x) { return x[N.emp] === no; });
+        if (mw.length || now.length) {
+          i.appendChild(el("h3", "", T("monthWork") + " " + ym + " (", num(sum(mw, function (w) { return w[W.qty]; })), ")"));
+          i.appendChild(table([[T("date")], [T("order")], [T("step")], [T("pieces"), 1], [T("season")], [""]], now.map(function (x) { return [ltr(A.clock(x[N.at])), A.orderLink(x[N.order]), K(x[N.kind]), num(x[N.qty]), x[N.season] ? T(x[N.season]) : "—", el("span", "tag a", "⏳ " + T("nowWork"))]; })
+            .concat(mw.slice(0, 150).map(function (w) { return [show(w[W.day]), w[W.order] ? A.orderLink(w[W.order]) : "—", K(w[W.kind]), num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—", el("span", "tag g", "✔")]; }))));
+        }
         d.appendChild(i);
       }
       if (ui.emp === no) { fill(); d.open = true; }
@@ -452,7 +499,24 @@
   };
 
   // ---------------------------------------------------------------- the work, line by line
+  // the old admin page's work log: one line an order, who cut / stitched / did the rest, how many and when
+  function byOrder(box, a) {
+    var by = {}, nos = [];
+    a.forEach(function (w) { var no = w[W.order]; if (!no) return; if (!by[no]) { by[no] = []; nos.push(no); } by[no].push(w); });
+    nos.sort(function (x, y) { return y - x; });
+    var cell = function (list, kind) {
+      if (!list.length) return "—"; var f = el("div");
+      list.slice().sort(function (x, y) { return x[W.day] < y[W.day] ? -1 : x[W.day] > y[W.day] ? 1 : 0; }).forEach(function (w) { f.appendChild(el("div", "", kind ? K(w[W.kind]) + ": " : "", el("b", "", A.empName(w[W.emp])), " × ", num(w[W.qty]), " ", el("small", "hint", ltr(w[W.day].slice(8) + "-" + w[W.day].slice(5, 7))))); });
+      return f;
+    };
+    var t = table([[T("order")], [T("custName")], [T("pcs"), 1], [K("CUT")], [K("STITCH")], [T("otherWork")]], nos.slice(0, ui.n * 5).map(function (no) {
+      var l = by[no], o = A.orderOf(no), of = function (k) { return l.filter(function (w) { return w[W.kind] === k; }); };
+      return [A.orderLink(no), o ? o[O.name] : "", o ? num(o[O.pcs]) : "—", cell(of("CUT")), cell(of("STITCH")), cell(l.filter(function (w) { return w[W.kind] !== "CUT" && w[W.kind] !== "STITCH"; }), 1)];
+    }));
+    box.appendChild(el("h2", "", T("wlOrders") + " (" + nos.length + ")")); box.appendChild(A.tools(T("log") + " – " + T("wlOrders"), t)); box.appendChild(t); more(box, nos, ui.n * 5);
+  }
   SCREENS.log = function (main) {
+    main.appendChild(A.chips([["lines", T("wlLines")], ["ord", T("wlOrders")]], ui.lv || "lines", function (k) { ui.lv = k; ui.n = 40; A.draw(); }));
     var r = A.perOf("log"); main.appendChild(A.period("log"));
     var f = ui.lf = ui.lf || { e: "", k: "", o: "" }, bar = el("div", "bar"), q = el("input"), box = el("div");
     bar.appendChild(A.select([["", T("worker") + ": " + T("every")]].concat(data().work.map(function (w) { return w[W.emp]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (id) { return [String(id), A.empName(id)]; })), f.e, function (v) { f.e = v; fill(); }, T("worker")));
@@ -464,6 +528,7 @@
       var took = {}; a.forEach(function (w) { if (w[W.min] > 0 && w[W.qty] > 0) { var k = w[W.emp] + "|" + w[W.kind], x = took[k] = took[k] || [0, 0]; x[0] += w[W.min]; x[1] += w[W.qty]; } });
       box.appendChild(A.pivot(a));
       if (Object.keys(took).length) { box.appendChild(el("h2", "", T("avgTime"))); box.appendChild(table([[T("worker")], [T("step")], [T("pieces"), 1], [T("onePiece"), 1]], Object.keys(took).map(function (k) { var x = took[k], i = k.split("|"); return [A.empName(+i[0]), K(i[1]), num(x[1]), A.span(x[0] / x[1])]; }))); }
+      if (ui.lv === "ord") { byOrder(box, a); return; }
       var t = table([[T("date")], [T("worker")], [T("step")], [T("order")], [T("pieces"), 1], [T("season")], [T("took")]], a.slice(0, ui.n * 5).map(function (w) { return [show(w[W.day]), A.empName(w[W.emp]), K(w[W.kind]), w[W.order] ? A.orderLink(w[W.order]) : "—", num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—", w[W.min] ? A.span(w[W.min]) : "—"]; }));
       box.appendChild(el("h2", "", T("log") + " (" + a.length + ")")); box.appendChild(A.tools(T("log"), t)); box.appendChild(t); more(box, a, ui.n * 5);
     }

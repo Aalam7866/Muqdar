@@ -162,6 +162,11 @@
   .ty { border-radius:6px; padding:0 7px; font-size:13px; background:#e3ecf7; color:#24507f; } .ty-sell { background:#e3f1e9; color:#1e5a3e; } .ty-pay { background:#fbeedb; color:#7c4806; } .ty-return { background:#f8e3e3; color:#8b0000; }
   .dtot { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); border-top:2px solid #000; } .dtot > div { display:flex; justify-content:space-between; gap:8px; padding:7px 12px; border:1px solid #d5d5d5; font-size:14px; } .dtot .c0 { background:#f0f0f0; } .dtot .c1 { background:#f1edf8; } .dtot .c2 { background:#fce4d6; }
   .dwrap { border:1px solid #777; border-radius:6px; overflow:hidden; background:#fff; margin-bottom:12px; } .dwrap canvas { display:block; width:100%; } .dwrap.big { overflow:auto; max-height:80vh; } .dwrap.big canvas { width:auto; zoom:.5; } button.wago { border-color:var(--green); color:var(--green); } label.tick { border-top:1px solid var(--line); }
+  /* the delivery schedule: pieces delivered (dark) · ready (light) · left (track) */
+  .dvb { display:flex; height:6px; border-radius:3px; background:var(--soft); overflow:hidden; min-width:60px; margin:2px 0; } .dvb u { display:block; height:100%; } .dvb u.g { background:var(--green); } .dvb u.r { background:var(--greenbg); box-shadow:inset 0 0 0 1px var(--green); }
+  .dvq { display:block; min-width:90px; } .dvq small { display:block; color:var(--mut); font-size:12px; white-space:nowrap; } .dvr { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; } .dvr bdi { min-width:22px; text-align:center; color:var(--mut); }
+  .dvleg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:8px 0 12px; font-size:13px; color:var(--mut); } .dvleg .dvb { flex:1 0 100%; height:9px; } .dvleg span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-inline-end:5px; background:var(--soft); vertical-align:-1px; } .dvleg span.g::before { background:var(--green); } .dvleg span.r::before { background:var(--greenbg); box-shadow:inset 0 0 0 1px var(--green); }
+  .dvh { margin:16px 0 6px; align-items:center; } .dvh h3 { margin:0; } .dvh h3 .tag { margin-inline-start:6px; } .dvf { display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap; }
 
   #print { display:none; }
   @media print {
@@ -225,6 +230,7 @@
 <script src="orders.js"></script>
 <script src="daily.js"></script>
 <script src="neworder.js"></script>
+<script src="deliv.js"></script>
 <script src="more.js"></script>
 </body>
 </html>
