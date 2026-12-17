@@ -177,7 +177,9 @@
   #print { display:none; }
   @media print {
     body { background:#fff; color:#000; } body > :not(#print) { display:none !important; } #print { display:block; font-size:12.5px; } #print h1 { font-size:17px; margin:0; } #print .wrap, #print .panel { border:0; overflow:visible; padding:0; } #print th, #print td { white-space:normal; padding:3px 6px; border:1px solid #999; } #print th { background:#eee; } #print button.lk { color:#000; text-decoration:none; } #print .tag { background:none; color:#000; padding:0; } #print .slip { width:72mm; } #print .sheet { border:0; } #print .sheet > div { min-width:0; width:100%; }
+    #print .wlt { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; } #print .wlt .tile { width:auto; border:1px solid #999; padding:3px 10px; } #print .wlt .tile b { font-size:15px; }
   }
+  .wlt { margin-bottom:10px; }
 </style>
 </head>
 <body>

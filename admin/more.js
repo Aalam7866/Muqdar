@@ -574,8 +574,14 @@
       box.appendChild(A.pivot(a));
       if (Object.keys(took).length) { box.appendChild(el("h2", "", T("avgTime"))); box.appendChild(table([[T("worker")], [T("step")], [T("pieces"), 1], [T("onePiece"), 1]], Object.keys(took).map(function (k) { var x = took[k], i = k.split("|"); return [A.empName(+i[0]), K(i[1]), num(x[1]), A.span(x[0] / x[1])]; }))); }
       if (ui.lv === "ord") { byOrder(box, a); return; }
-      var t = table([[T("date")], [T("worker")], [T("step")], [T("order")], [T("pieces"), 1], [T("season")], [T("took")]], a.slice(0, ui.n * 5).map(function (w) { return [show(w[W.day]), A.empName(w[W.emp]), K(w[W.kind]), w[W.order] ? A.orderLink(w[W.order]) : "—", num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—", w[W.min] ? A.span(w[W.min]) : "—"]; }));
-      box.appendChild(el("h2", "", T("log") + " (" + a.length + ")")); box.appendChild(A.tools(T("log"), t)); box.appendChild(t); more(box, a, ui.n * 5);
+      // the totals of each step (cut, stitched …) and of all, then the lines – without the time (user's wish)
+      var per = {}; a.forEach(function (w) { per[w[W.kind]] = (per[w[W.kind]] || 0) + w[W.qty]; });
+      var steps = Object.keys(per).sort(function (x, y) { return (KINDS.indexOf(x) + 1 || 99) - (KINDS.indexOf(y) + 1 || 99); }), all = sum(a, function (w) { return w[W.qty]; });
+      var tots = grid(steps.map(function (k) { return tile(K(k), num(per[k]), T("pieceN"), "small"); }).concat(steps.length > 1 ? [tile(T("total"), num(all), T("pieceN"), "small good")] : [])); tots.classList.add("wlt");
+      var t = table([[T("date")], [T("worker")], [T("step")], [T("order")], [T("pieces"), 1], [T("season")]], a.slice(0, ui.n * 5).map(function (w) { return [show(w[W.day]), A.empName(w[W.emp]), K(w[W.kind]), w[W.order] ? A.orderLink(w[W.order]) : "—", num(w[W.qty]), w[W.season] ? T(w[W.season]) : "—"]; }),
+        [T("total"), "", "", "", num(all), ""]);
+      var paper = el("div", "", tots, t);
+      box.appendChild(el("h2", "", T("log") + " (" + a.length + ")")); box.appendChild(A.tools(T("log"), paper)); box.appendChild(paper); more(box, a, ui.n * 5);
     }
     fill();
   };
