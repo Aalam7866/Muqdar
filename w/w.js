@@ -1,9 +1,9 @@
 /* Active – a worker's own app: he types the order number and the pieces he made; the owner's PC checks it with Active's rules and saves it.
    He sees the pieces left per order (numbers only), his own work and – when the owner allows it – his own pay.
-   The link: /w/#w=base64url("W1|project|apiKey|account") – the part after # never goes to a server. */
+   The link: /w/#w=base64url("W1|project|apiKey|account|name") (older links: no name) – the part after # never goes to a server. */
 (function () {
   "use strict";
-  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, show = P.show;
 
   // ---------------------------------------------------------------- words
@@ -100,6 +100,7 @@
       var d = await P.doc("wrk/" + P.uid()), w = await P.doc("wrkall/open").catch(function (e) { if (e.code === 404) return { v: "[]" }; throw e; });
       me = JSON.parse(d.v); open = JSON.parse(w.v); news(); at = (w.at || "") > (d.at || "") ? w.at : d.at;
       P.keep("me", JSON.stringify({ v: me, at: at })); P.keep("open", JSON.stringify(open));
+      if (me && me.name) P.keep("who", JSON.stringify({ n: String(me.name).slice(0, 40), s: String(me.shop || "").slice(0, 60) }));   // stays after sign-out: the PIN screen shows it
       offline = false;
     } catch (e) {
       if (e.code === 401) { loading = false; out(); return; }
@@ -482,6 +483,14 @@
     $("lerr").hidden = !msg; $("lerr").textContent = msg || "";
     $("lform").hidden = !P.cfg;
     if (P.cfg) { $("lname").value = P.cfg.email; $("pin").focus(); }
+    who();
+  }
+  // whose link this is: the name in the link (new links), else the one kept from his last sign-in on this phone
+  function who() {
+    var w = null; try { w = JSON.parse(P.kept("who") || "null"); } catch (e) { }
+    var name = P.cfg && P.cfg.name || w && w.n || "", shop = w && w.s || "";
+    $("lwho").hidden = !P.cfg || !name;
+    $("lwname").textContent = name; $("lwshop").textContent = shop; $("lav").textContent = (String(name).trim().charAt(0) || "?").toUpperCase();
   }
   function out(msg) { P.signOut(); me = open = null; at = ""; P.keep("me", null); P.keep("open", null); login(msg); }
   function enter() { $("login").hidden = true; $("app").hidden = false; kept(); draw(); load(); P.flush(true); }

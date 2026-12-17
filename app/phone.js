@@ -102,15 +102,16 @@ window.ActivePhone = function (o) {
     cfg = P.cfg = null;
     if (!raw) return null;
     try {
-      var b = raw.replace(/-/g, "+").replace(/_/g, "/"), p = atob(b + "===".slice((b.length + 3) % 4)).split("|");
-      if (p.length !== 4 || p[0] !== o.mark || !/^[a-z0-9\-]{4,40}$/.test(p[1]) || !/^[A-Za-z0-9_\-]{20,80}$/.test(p[2]) || p[3].indexOf("@") < 1) return null;
+      var b = raw.replace(/-/g, "+").replace(/_/g, "/"), bin = atob(b + "===".slice((b.length + 3) % 4)), p;
+      try { p = new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })).split("|"); } catch (e) { p = bin.split("|"); }
+      if ((p.length !== 4 && p.length !== 5) || p[0] !== o.mark || !/^[a-z0-9\-]{4,40}$/.test(p[1]) || !/^[A-Za-z0-9_\-]{20,80}$/.test(p[2]) || p[3].indexOf("@") < 1) return null;
       if (m && P.kept("link") !== raw) {   // another link: its own sign-in, nothing of the old one stays
         ["rt", "uid", "q"].concat(o.mine || []).forEach(function (k) { keep(LS, k, null); }); keep(SS, "rt", null);
         P.keep("link", raw);
       }
       // iPhone: "Add to Home Screen" keeps the address as it is now – with the link in it
       if (!m && P.ios) try { history.replaceState(null, "", "#" + o.par + "=" + raw); } catch (e) { }
-      cfg = P.cfg = { project: p[1], key: p[2], email: p[3] };
+      cfg = P.cfg = { project: p[1], key: p[2], email: p[3], name: (p[4] || "").slice(0, 40) };
     } catch (e) { }
     return cfg;
   };

@@ -64,6 +64,8 @@
   .job span { overflow-wrap:anywhere; } .job.done { background:var(--greenbg); color:var(--green); } .job.no { background:var(--redbg); color:var(--red); font-weight:600; }
   button.x { border-color:transparent; background:transparent; min-width:44px; padding:0; color:inherit; }
   #login { max-width:400px; margin:6vh auto 0; padding:14px; } #login .card { padding:22px; } #login h1 { font-size:23px; margin:0 0 8px; }
+  #lwho { display:flex; align-items:center; gap:12px; margin:4px 0 16px; padding:10px 12px; border-radius:12px; background:#e6f1f7; } #lwho[hidden] { display:none; }
+  #lwho .av { flex:none; } #lwho b { display:block; font-size:20px; overflow-wrap:anywhere; } #lwho small { color:#1d4257; font-size:14px; }
   #pin { width:100%; font-size:32px; letter-spacing:8px; text-align:center; direction:ltr; }
   .err { color:var(--red); background:var(--redbg); border-radius:10px; padding:10px 14px; margin:12px 0 0; }
   .foot { display:flex; flex-wrap:wrap; gap:8px; }
@@ -75,6 +77,7 @@
 <section id="login" hidden>
   <div class="card">
     <h1 id="ltitle"></h1>
+    <div id="lwho" hidden><div class="av" id="lav" aria-hidden="true"></div><div><b id="lwname"></b><small id="lwshop"></small></div></div>
     <form id="lform">
       <label class="f" for="pin" id="lpin"></label>
       <input type="text" name="username" id="lname" autocomplete="username" hidden>
