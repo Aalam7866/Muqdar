@@ -11,19 +11,37 @@
   // a request about this order the PC has not answered yet
   function waits(no, kinds) { return P.queue().filter(function (x) { return (x.st === "wait" || x.st === "sent") && kinds.indexOf(x.k) >= 0 && x.v && +x.v.o === no; })[0]; }
 
-  // ---------------------------------------------------------------- where an order is: pieces further on were done before
-  // (delivered < ready = finished < bottom cut < stitched < cut; embroidery / hinge only when the order has them)
+  // ---------------------------------------------------------------- where an order is: the steps the shop works with, in its order
+  // (Active → work steps); a piece further on went through the steps before it; embroidery / hinge only when the order has them.
+  // A step that is off counts as passed (it holds nothing back).
+  var KEY = { CUT: "cut", STITCH: "sewn", EMBROIDERY: "emb", HINGE: "hinge", BOTTOM: "bot", FINISH: "fin" };
+  var LABEL = { CUT: "t_cut", STITCH: "t_sew", EMBROIDERY: "embroidery", HINGE: "hinge", BOTTOM: "t_bottom", FINISH: "t_fin" };
   function steps(o) {
-    var p = o[O.pcs], given = Math.min(o[O.given], p), fin = Math.min(p, Math.max(o[O.fin] || 0, given)), ready = isReady(o) ? p : fin;
-    var bot = Math.min(p, Math.max(o[O.bot] || 0, fin)), sewn = Math.min(p, Math.max(o[O.sewn], bot)), cut = Math.min(p, Math.max(o[O.cut], sewn));
-    return { p: p, given: given, ready: ready, fin: fin, bot: bot, sewn: sewn, cut: cut, emb: fin >= p ? o[O.emw] : Math.min(o[O.emd], o[O.emw]), hinge: fin >= p ? o[O.hinge] : Math.min(o[O.hd] || 0, o[O.hinge]) };
+    var p = o[O.pcs], given = Math.min(o[O.given], p), ready = Math.min(p, Math.max(given, A.readyPcs(o)));
+    var done = { CUT: Math.max(o[O.cut], o[O.sewn]), STITCH: o[O.sewn], EMBROIDERY: o[O.emd] || 0, HINGE: o[O.hd] || 0, BOTTOM: o[O.bot] || 0, FINISH: o[O.fin] || 0 };
+    var qty = { EMBROIDERY: o[O.emw] || 0, HINGE: o[O.hinge] || 0 }, on = A.stepsOn(), later = ready, i, k;
+    var s = { p: p, given: given, ready: ready, cut: p, sewn: p, bot: p, fin: p, emb: qty.EMBROIDERY, hinge: qty.HINGE, on: on };
+    for (i = on.length - 1; i >= 0; i--) {
+      k = on[i];
+      if (k in qty) s[KEY[k]] = later >= p && p > 0 ? qty[k] : Math.min(done[k], qty[k]);
+      else { later = Math.min(p, Math.max(done[k], later)); s[KEY[k]] = later; }
+    }
+    return s;
   }
   A.steps = steps;
+  // the steps of an order to show: [word, kind, done, of]
+  function stepRows(o, s) {
+    var p = Math.max(1, s.p), list = [];
+    s.on.forEach(function (k) {
+      var of = k === "EMBROIDERY" ? o[O.emw] : k === "HINGE" ? o[O.hinge] : p;
+      if (of) list.push([LABEL[k], k, s[KEY[k]], of]);
+    });
+    return list;
+  }
+  A.stepRows = stepRows;
   function track(o) {
-    var s = steps(o), p = Math.max(1, s.p), list = [["t_cut", "CUT", s.cut, p], ["t_sew", "STITCH", s.sewn, p]], box = el("div", "trk"), at = -1, has = {};
-    if (o[O.emw]) list.push(["embroidery", "EMBROIDERY", s.emb, o[O.emw]]);
-    if (o[O.hinge]) list.push(["hinge", "HINGE", s.hinge, o[O.hinge]]);
-    list.push(["t_bottom", "BOTTOM", s.bot, p], ["t_fin", "FINISH", s.fin, p], ["t_ready", "", s.ready, p], ["delivered", "", s.given, p]);
+    var s = steps(o), p = Math.max(1, s.p), list = stepRows(o, s), box = el("div", "trk"), at = -1, has = {};
+    list.push(["t_ready", "", s.ready, p], ["delivered", "", s.given, p]);
     (data().meta.now || []).forEach(function (w) { if (w[N.order] === o[O.no]) (has[w[N.kind]] = has[w[N.kind]] || []).push(A.empName(w[N.emp]) + " ×" + txt(w[N.qty])); });
     list.forEach(function (x, i) { if (at < 0 && x[2] < x[3]) at = i; });
     list.forEach(function (x, i) {
@@ -211,13 +229,13 @@
     return el("span", "pv " + (v >= of ? "g" : v > 0 ? "a" : ""), ltr(txt(v) + "/" + txt(of)), el("i", "", u));
   }
   A.orderTable = function (a, click) {
-    var many = data().meta.branches.length > 1, t = A.table([[T("orderNo")], [T("custName")], [T("mobile")], [T("date")], [T("appt")], [T("pcs"), 1], [T("t_cut")], [T("t_sew")], [T("embroidery")], [T("hinge")], [T("t_bottom")], [T("t_fin")], [T("delivered")], [T("total"), 1], [T("left"), 1], [T("status")]].concat(many ? [[T("branch")]] : [], [[""]]), a.map(function (o) {
+    var on = A.stepsOn(), many = data().meta.branches.length > 1, t = A.table([[T("orderNo")], [T("custName")], [T("mobile")], [T("date")], [T("appt")], [T("pcs"), 1]].concat(on.map(function (k) { return [T(LABEL[k])]; }), [[T("delivered")], [T("total"), 1], [T("left"), 1], [T("status")]], many ? [[T("branch")]] : [], [[""]]), a.map(function (o) {
       var s = steps(o), left = owes(o), act = el("span", "oa"), open = !o[O.off] && (left > 0.005 || isOpen(o));
       if (open && can()) act.appendChild(waits(o[O.no], ["pay", "deliver"]) ? el("span", "tag a", "⏳") : btn(T("payGive"), "act", function () { A.openOrder(o[O.no]); }));
       if (isReady(o) && data().meta.wa && A.mobOf(o[O.mob])) { var w = A.waSend(o, "ready"); w.setAttribute("aria-label", w.textContent); w.title = w.textContent; w.textContent = o[O.sent] ? "✔ 📲" : "📲"; act.appendChild(w); }
       if (!open && !o[O.off]) act.appendChild(el("span", "good", "✔"));
       return [A.orderLink(o[O.no]), frag(o[O.name] || "—", o[O.prova] === 1 ? frag(" ", el("span", "tag a", T("fitPiece"))) : ""), ltr(o[O.mob]), show(o[O.date]), A.isLate(o) ? el("b", "bad", show(o[O.appt])) : show(o[O.appt]), num(o[O.pcs]),
-        part(s.cut, s.p), part(s.sewn, s.p), part(s.emb, o[O.emw]), part(s.hinge, o[O.hinge]), part(s.bot, s.p), part(s.fin, s.p), part(s.given, s.p), num(o[O.net]), left > 0.5 ? el("b", "bad", num(left)) : "–", tagOf(o)].concat(many ? [A.branchName(o[O.br])] : [], [act]);
+        ].concat(on.map(function (k) { return part(s[KEY[k]], k === "EMBROIDERY" ? o[O.emw] : k === "HINGE" ? o[O.hinge] : s.p); }), [part(s.given, s.p), num(o[O.net]), left > 0.5 ? el("b", "bad", num(left)) : "–", tagOf(o)], many ? [A.branchName(o[O.br])] : [], [act]);
     }), null, function (i) { (click || A.openOrder)(a[i][O.no]); });
     t.classList.add("og"); return t;
   };

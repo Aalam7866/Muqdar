@@ -82,7 +82,7 @@
   var me = null, open = null, at = "", loading = false, offline = false;
   var LEFT = { CUT: 1, STITCH: 2, HINGE: 4, MEASURE: 6, ARRIVE: 8, EMBROIDERY: 13, BOTTOM: 20, FINISH: 21 }, FIT = 10, FITCUT = 11, FITDONE = 12, DUE = 15, HELD = 16, SEAS = 17, WHO = 18, SHOP = 19, BOT = 22, FIN = 23;   // WorkLink.OrderRows + WorkerApps.OpenRows
   // the steps after stitching (WorkLink.Flow): bottom cutting once stitched (and the buttons / embroidery done), the tailor's finishing after it = ready
-  function need(r, k) { return k === "BOTTOM" ? r[3] - (r[BOT] || 0) : k === "FINISH" ? r[3] - (r[FIN] || 0) : r[LEFT[k]] || 0; }
+  function need(r, k) { return k === "BOTTOM" ? r[3] - Math.max(0, r[BOT] || 0) : k === "FINISH" ? r[3] - (r[FIN] || 0) : r[LEFT[k]] || 0; }
   var START = ["CUT", "STITCH", "HINGE", "EMBROIDERY"];   // WorkNow.CanStart
   function rate(k) { return me && me.rates && me.plan && me.plan[0] === "P" ? +me.rates[k] || 0 : 0; }
   function sar(v) { return frag(num(v), " " + T("sar")); }
@@ -172,7 +172,7 @@
     var d = el("div", "prog"), part = function (w, done, of) { if (of > 0) { if (d.childNodes.length) d.appendChild(document.createTextNode(" · ")); d.appendChild(el("b", done >= of ? "full" : "", w + " ", ltr(P.txt(Math.max(0, done)) + "/" + P.txt(of)))); } };
     part(T("cut"), r[3] - r[LEFT.CUT], r[3]); part(T("sewn"), r[3] - r[LEFT.STITCH], r[3]);
     if (kind() === "HINGE") part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (kind() === "EMBROIDERY") part(WORDS[lang].kinds.EMBROIDERY, r[14] - r[13], r[14]);
-    if ((kind() === "BOTTOM" || kind() === "FINISH") && r[BOT] !== undefined) { if (r[5]) part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); part(T("botDone"), r[BOT], r[3]); if (kind() === "FINISH") part(T("finDone"), r[FIN], r[3]); }
+    if ((kind() === "BOTTOM" || kind() === "FINISH") && r[BOT] !== undefined) { if (r[5]) part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (r[BOT] >= 0) part(T("botDone"), r[BOT], r[3]); if (kind() === "FINISH") part(T("finDone"), r[FIN], r[3]); }
     if (held(r)) d.appendChild(frag(" · " + T("busy") + " ", num(held(r))));
     return d;
   }
@@ -181,7 +181,7 @@
     var k = kind(), n = freeOf(r);
     if (n > 0 && ready(r, k, n) > 0) return "";
     if (n <= 0 && others(r) > 0) return T("wBusy");
-    if (k === "BOTTOM" || k === "FINISH") return n <= 0 && need(r, k) > 0 ? T(k === "BOTTOM" ? "wPrev" : "wBot") : "";
+    if (k === "BOTTOM" || k === "FINISH") return n <= 0 && need(r, k) > 0 ? T(k === "BOTTOM" || !(r[BOT] >= 0) ? "wPrev" : "wBot") : "";
     if (n <= 0) return "";
     return T(k === "STITCH" ? "wCut" : k === "HINGE" ? "wSew" : "wTail");
   }

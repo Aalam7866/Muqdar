@@ -45,9 +45,11 @@
     main.appendChild(el("h2", "", T("toDo")));
     var buckets = [["late", function (d) { return d.length === 10 && d < t; }], ["today", function (d) { return d === t; }], ["tomorrow", function (d) { return d === add(t, 1); }], ["next7", function (d) { return d > add(t, 1) && d <= add(t, 7); }], ["after", function (d) { return d.length !== 10 || d > add(t, 7); }]];
     var left = function (a, i, of) { return sum(a, function (o) { return Math.max(0, o[of === undefined ? O.pcs : of] - o[i]); }); };
-    var row = function (a) { return [num(a.length), num(left(a, O.cut)), num(left(a, O.sewn)), num(left(a, O.emd, O.emw)), num(left(a, O.hd, O.hinge)), num(left(a, O.bot)), num(left(a, O.fin))]; };
+    // what is left of each step that is on (Active → work steps), in the shop's order
+    var LEFT = { CUT: [O.cut], STITCH: [O.sewn], EMBROIDERY: [O.emd, O.emw], HINGE: [O.hd, O.hinge], BOTTOM: [O.bot], FINISH: [O.fin] }, on = A.stepsOn();
+    var row = function (a) { return [num(a.length)].concat(on.map(function (k) { return num(left(a, LEFT[k][0], LEFT[k][1])); })); };
     var rows = buckets.map(function (b) { return [T(b[0])].concat(row(open.filter(function (o) { return b[1](dayOf(o[O.appt])); }))); });
-    main.appendChild(table([[T("appt")], [T("ordersN"), 1], [K("CUT"), 1], [K("STITCH"), 1], [K("EMBROIDERY"), 1], [K("HINGE"), 1], [K("BOTTOM"), 1], [K("FINISH"), 1]], rows, [T("total")].concat(row(open))));
+    main.appendChild(table([[T("appt")], [T("ordersN"), 1]].concat(on.map(function (k) { return [K(k), 1]; })), rows, [T("total")].concat(row(open))));
     var list = open.filter(function (o) { var d = dayOf(o[O.appt]); return d.length === 10 && d <= add(t, soon); }).sort(A.byDue);
     main.appendChild(el("h2", "", T("dueSoon") + " (" + list.length + ")"));
     if (list.length) main.appendChild(A.orderTable(list.slice(0, ui.n))); else main.appendChild(el("p", "empty", T("empty")));
@@ -596,7 +598,7 @@
       cols[n][1].push(o);
     });
     cols.forEach(function (c) {
-      if ((c[0] === "b_hinge" || c[0] === "t_fin" || c[0] === "t_bottom") && !c[1].length) return;
+      if ((c[0] === "b_hinge" || c[0] === "t_fin" || c[0] === "t_bottom") && (!c[1].length || (c[0] === "t_fin" && !A.stepOn("FINISH")) || (c[0] === "t_bottom" && !A.stepOn("BOTTOM")))) return;
       var d = el("div", "", el("h3", "", el("span", "", T(c[0])), el("span", "", num(c[1].length), " · ", num(pcs(c[1])))));
       c[1].slice(0, 40).forEach(function (o) { var x = btn("", "", function () { A.openOrder(o[O.no]); }); x.appendChild(frag(el("b", "", ltr("#" + o[O.no]), " " + o[O.name]), el("small", "", ltr("×" + o[O.pcs]), o[O.sum] ? " " + T("S") + " " + txt(o[O.sum]) : "", o[O.win] ? " " + T("W") + " " + txt(o[O.win]) : "", o[O.hinge] ? " · " + T("hinge") + " " + o[O.hinge] : ""), el("small", A.isLate(o) ? "bad" : "", show(o[O.appt])))); d.appendChild(x); });
       if (c[1].length > 40) d.appendChild(el("p", "hint", "+ " + (c[1].length - 40))); b.appendChild(d);
@@ -699,6 +701,16 @@
     });
     panel(T("duty"), [[T("shift1"), duty[0] ? ltr(duty[0] + " – " + duty[1]) : "—"], [T("shift2"), duty[2] ? ltr(duty[2] + " – " + duty[3]) : "—"]], function () {
       ask(T("duty"), [{ type: "info", label: T("dutyHint") }].concat([["a", "shift1", "from"], ["b", "shift1", "to"], ["c", "shift2", "from"], ["d", "shift2", "to"]].map(function (x, i) { return { k: x[0], label: T(x[1]) + " – " + T(x[2]), type: "time", value: duty[i] }; })), function (v) { return !!v.a !== !!v.b || !!v.c !== !!v.d ? T("bothTimes") : null; }, "duty", {}, function (v) { return [v.a, v.b, v.c, v.d].filter(Boolean).join(" "); });
+    });
+    // the workshop's steps (Active → work steps): which are on and their order
+    var sl = A.stepList(), SK = ["CUT", "STITCH", "EMBROIDERY", "HINGE", "BOTTOM", "FINISH"];
+    if (m.steps) panel(T("workSteps"), sl.map(function (s, i) { return [s[1] ? String(sl.slice(0, i + 1).filter(function (x) { return x[1]; }).length) : "–", s[1] ? K(s[0]) : frag(K(s[0]), " ", el("span", "tag n", T("stepOff")))]; }), function () {
+      ask(T("workSteps"), [{ type: "info", label: T("stepsHint") }].concat(sl.map(function (s, i) {
+        return { k: "p" + i, label: T("stepNo") + " " + (i + 1), type: "select", value: (s[1] ? "" : "-") + s[0], options: SK.map(function (k) { return [k, K(k)]; }).concat(SK.filter(function (k) { return k !== "CUT" && k !== "STITCH"; }).map(function (k) { return ["-" + k, K(k) + " – " + T("stepOff")]; })) };
+      })), function (v) {
+        var ks = sl.map(function (s, i) { return v["p" + i]; }), bare = ks.map(function (k) { return k.replace("-", ""); });
+        return ks[0] !== "CUT" || ks.indexOf("STITCH") < 0 || bare.some(function (k, i) { return bare.indexOf(k) !== i; }) ? T("stepsBad") : null;
+      }, "steps", {}, function (v) { return sl.map(function (s, i) { return v["p" + i]; }).filter(function (k) { return k.charAt(0) !== "-"; }).map(K).join(" ← "); });
     });
     if (m.apps) panel(T("workerApp"), [[T("seePay"), T(m.apps[0] ? "yes1" : "no1")], [T("seeNames"), T(m.apps[1] ? "yes1" : "no1")]], function () {
       ask(T("workerApp"), [{ k: "pay", label: T("seePay"), type: "check", value: !!m.apps[0] }, { k: "names", label: T("seeNames"), type: "check", value: !!m.apps[1] }], null, "apps", {}, function () { return T("workerApp"); });

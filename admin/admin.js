@@ -78,7 +78,7 @@
 
   // rows as Active sends them (AdminPage.cs, AdminMore.cs)
   var O = A.O = { no: 0, br: 1, date: 2, appt: 3, name: 4, mob: 5, net: 6, paid: 7, pcs: 8, cut: 9, sewn: 10, given: 11, st: 12, off: 13, items: 14, mea: 15, fin: 16, note: 17, sent: 18, cust: 19, prova: 20, pday: 21, pcut: 22, pdone: 23, psent: 24,
-                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40, inv: 41, r1: 42, r2: 43, r3: 44, tot: 45, vat: 46, srvT: 47, subT: 48, taxInv: 49, rate: 50, how: 51, bot: 52 };
+                  gift: 25, hinge: 26, zip: 27, sum: 28, win: 29, prio: 30, made: 31, fac: 32, by: 33, pq: 34, hasM: 35, hd: 36, emd: 37, emw: 38, disc: 39, ptex: 40, inv: 41, r1: 42, r2: 43, r3: 44, tot: 45, vat: 46, srvT: 47, subT: 48, taxInv: 49, rate: 50, how: 51, bot: 52, rdy: 53 };
   var P2 = A.P2 = { no: 0, date: 1, br: 2, order: 3, name: 4, total: 5, cash: 6, card: 7, tr: 8, other: 9, disc: 10, type: 11, note: 12, kind: 13, by: 14, q: 15, way: 16 };
   var W = A.W = { day: 0, emp: 1, kind: 2, qty: 3, order: 4, season: 5, min: 6 }, N = A.N = { emp: 0, order: 1, kind: 2, season: 3, qty: 4, at: 5 };
   var S = A.S = { ym: 0, emp: 1, name: 2, br: 3, type: 4, pcs: 5, work: 6, basic: 7, com: 8, bonus: 9, ded: 10, abs: 11, adv: 12, net: 13, paid: 14, left: 15, advLeft: 16, guess: 17 };
@@ -93,7 +93,13 @@
   function isDebt(o) { return owes(o) > 0.5; }
   function isLate(o) { var d = dayOf(o[O.appt]); return isOpen(o) && d.length === 10 && d < today(); }
   // ready = every thobe went through all its steps: cut, stitched, embroidery / hinge when it has them, bottom cut, finished by the tailor
-  function isReady(o) { return isOpen(o) && o[O.pcs] > 0 && o[O.fin] >= o[O.pcs] && !(data.meta.hingeFirst && o[O.hd] < o[O.hinge]); }
+  // the workshop's steps as the shop set them in Active (WorkSteps): [kind, 1 on / 0 off] in order; an older Active: all six
+  function stepList() { var s = data && data.meta && data.meta.steps; return s && s.length ? s : [["CUT", 1], ["STITCH", 1], ["EMBROIDERY", 1], ["HINGE", 1], ["BOTTOM", 1], ["FINISH", 1]]; }
+  function stepsOn() { return stepList().filter(function (s) { return s[1]; }).map(function (s) { return s[0]; }); }
+  function stepOn(k) { return stepsOn().indexOf(k) >= 0 || ["CUT", "STITCH", "EMBROIDERY", "HINGE", "BOTTOM", "FINISH"].indexOf(k) < 0; }
+  // ready: through every step that is on (Active counts it: row [53]; an older Active: finished)
+  function readyPcs(o) { return o[O.rdy] != null ? o[O.rdy] : o[O.fin] || 0; }
+  function isReady(o) { return isOpen(o) && o[O.pcs] > 0 && readyPcs(o) >= o[O.pcs] && !(data.meta.hingeFirst && o[O.hd] < o[O.hinge]); }
   // a work line's pieces in a total: finishing is the tailor's own step on pieces he stitched – shown, never counted twice
   function cnt(w) { return w[W.kind] === "FINISH" ? 0 : w[W.qty]; }
   function isWeek(o) { var d = dayOf(o[O.appt]), t = today(); return isOpen(o) && d >= t && d <= add(t, 7); }
@@ -713,7 +719,7 @@
   }
   function enter() { $("login").hidden = true; $("app").hidden = false; draw(); load(); P.flush(true); }
 
-  Object.assign(A, { $: $, T: T, K: K, en: en, data: function () { return data; }, need: need, later: later, waiting: waiting, mine: mine, between: between, isOpen: isOpen, owes: owes, isDebt: isDebt, isLate: isLate, isReady: isReady, cnt: cnt, isWeek: isWeek, branchOf: branchOf, branchName: branchName, factories: factories, shops: shops,
+  Object.assign(A, { $: $, T: T, K: K, en: en, data: function () { return data; }, need: need, later: later, waiting: waiting, mine: mine, between: between, isOpen: isOpen, owes: owes, isDebt: isDebt, isLate: isLate, isReady: isReady, readyPcs: readyPcs, stepList: stepList, stepsOn: stepsOn, stepOn: stepOn, cnt: cnt, isWeek: isWeek, branchOf: branchOf, branchName: branchName, factories: factories, shops: shops,
     homeBranch: homeBranch, empName: empName, empBranch: empBranch, orderOf: orderOf, span: span, seasons: seasons, byDue: byDue, go: go, wide: wide, weekday: weekday, clock: clock, tile: tile, grid: grid, table: table, chips: chips, range: range, perOf: perOf, period: period, select: select, search: search, title: title,
     load: load, print: print, csv: csv, tools: tools, sums: sums, bars: bars, hbars: hbars, group: group, pcsOf: pcsOf, stateTag: stateTag, stamp: stamp, orderCard: orderCard, openOrder: openOrder, orderLink: orderLink, orderActs: orderActs, can: can, W2: W2, money4: money4, total: total, ask: ask, emps: emps, waText: waText, waLink: waLink, waSend: waSend,
     payForm: payForm, giveForm: giveForm, stepForm: stepForm, moneyActs: moneyActs, ways3: ways3, workerActs: workerActs, plain: plain, finder: finder, payRows: payRows, wayTable: wayTable, nowList: nowList, pivot: pivot, draw: draw, redraw: redraw, mobOf: mobOf, netOf: netOf });
