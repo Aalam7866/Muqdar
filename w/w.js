@@ -3,7 +3,7 @@
    The link: /w/#w=base64url("W1|project|apiKey|account|name") (older links: no name) – the part after # never goes to a server. */
 (function () {
   "use strict";
-  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); sentq(); finq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); sentq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, show = P.show;
 
   // ---------------------------------------------------------------- words
@@ -61,6 +61,8 @@
   // words added with the old website's worker page (his month, all open orders, why an order waits, the right day)
   var MORE = {
     hello: ["Hello,", "أهلاً،", "سلام،", "नमस्ते,"], tWork: ["Work", "العمل", "کام", "काम"], tMine: ["My work", "حسابي", "میرا کام", "मेरा काम"], tCash: ["Deductions & paid", "الخصم والمدفوع", "کٹوتی اور ادائیگی", "कटौती और भुगतान"],
+    myOrders: ["My orders", "طلباتي", "میرے آرڈر", "मेरे ऑर्डर"], sewEnd: ["Stitching done – add to my account", "انتهت الخياطة – أضف لحسابي", "سلائی مکمل – میرے حساب میں ڈالیں", "सिलाई पूरी – मेरे खाते में जोड़ें"],
+    stCut: ["Cut", "قص", "کٹائی", "कटाई"], stSew: ["Stitch", "خياطة", "سلائی", "सिलाई"], stBtn: ["Buttons", "زرار", "بٹن", "बटन"], stBot: ["Bottom", "الذيل", "دامن", "बॉटम"],
     sewFin: ["Stitching & finishing", "الخياطة والتفنيش", "سلائی اور فنشنگ", "सिलाई और फ़िनिशिंग"],
     forYou: ["{n} pcs for you", "{n} قطعة لك", "آپ کے لیے {n} پیس", "आपके लिए {n} पीस"], waitW: ["waiting", "بالانتظار", "انتظار میں", "इंतज़ार में"], dueW: ["Due:", "التسليم:", "ڈیلیوری:", "डिलीवरी:"], fitP: ["Fitting piece", "بروفة", "ٹرائی پیس", "ट्रायल पीस"],
     findB: ["🔍 Find", "🔍 بحث", "🔍 تلاش", "🔍 खोजें"], noHint: ["Type the order number from the paper, or scan its barcode.", "اكتب رقم الطلب من الورقة، أو امسح الباركود.", "کاغذ سے آرڈر نمبر لکھیں، یا بارکوڈ سکین کریں۔", "कागज़ से ऑर्डर नंबर लिखें, या बारकोड स्कैन करें।"],
@@ -79,7 +81,7 @@
     wPrev: ["Waiting for the stitching / buttons", "بانتظار الخياطة / الزرار", "سلائی / بٹن کا انتظار", "सिलाई / बटन का इंतज़ार"], wBot: ["Waiting for the bottom cutting", "بانتظار قص الذيل", "دامن کی کٹائی کا انتظار", "बॉटम कटाई का इंतज़ार"],
     finTitle: ["Finishing to do", "التفنيش المتبقي", "باقی فنشنگ", "बाकी फ़िनिशिंग"],
     finHint: ["Your stitched pieces come here; once their buttons and bottom cutting are done, press when they are finished = ready. No extra pay – it is part of your stitching.", "قطعك المخيطة تظهر هنا؛ بعد الزرار وقص الذيل اضغط عند انتهاء التفنيش = جاهز. بدون أجر إضافي – جزء من خياطتك.", "آپ کے سلے ہوئے پیس یہاں آتے ہیں؛ بٹن اور دامن کی کٹائی کے بعد فنشنگ مکمل ہو تو دبائیں = تیار۔ الگ اجرت نہیں – یہ آپ کی سلائی کا حصہ ہے۔", "आपके सिले हुए पीस यहाँ आते हैं; बटन और बॉटम कटाई के बाद फ़िनिशिंग पूरी होने पर दबाएँ = तैयार। अलग पैसे नहीं – यह आपकी सिलाई का हिस्सा है।"],
-    finBtn: ["✓ Finishing done", "✓ انتهى التفنيش", "✓ فنشنگ مکمل", "✓ फ़िनिशिंग पूरी"], finMine: ["stitched by you: {n}", "خياطتك: {n}", "آپ کی سلائی: {n}", "आपकी सिलाई: {n}"],
+    finBtn: ["✓ Ready", "✓ جاهز", "✓ تیار", "✓ तैयार"], finMine: ["stitched by you: {n}", "خياطتك: {n}", "آپ کی سلائی: {n}", "आपकी सिलाई: {n}"],
     wFor: ["Waiting for: {n}", "بانتظار: {n}", "انتظار: {n}", "इंतज़ार: {n}"],
     botDone: ["Bottom", "الذيل", "دامن", "बॉटम"], finDone: ["Ready", "جاهز", "تیار", "तैयार"], noPay: ["Finishing is part of your stitching – no extra price", "التفنيش جزء من خياطتك – بدون سعر إضافي", "فنشنگ آپ کی سلائی کا حصہ ہے – الگ ریٹ نہیں", "फ़िनिशिंग आपकी सिलाई का हिस्सा है – अलग रेट नहीं"]
   };
@@ -314,21 +316,80 @@
     });
   }
 
-  // ---------------------------------------------------------------- started and not finished yet
+  // ---------------------------------------------------------------- in his hands
+  // a tailor (the stitching tab): one card per order that stays in the same place from start to ready –
+  //   started → "Stitching done" → the buttons and the bottom cutting are done on his stitched pieces (the steps show how far) → "✓ Ready" in the same place
+  //   (Ready only when he also does the finishing; it brings no pay of its own – the PC saves it as FINISH at rate 0)
+  // other kinds: what he started, with Finished / Give back
   function going() {
-    var box = $("going"), list = me ? me.now : [];
-    box.textContent = ""; box.hidden = !list.length;
-    if (box.hidden) return;
-    box.appendChild(el("h2", "", T("going"), " ", ltr("(" + P.txt(list.length) + ")")));
-    list.forEach(function (n) {
-      if (n[1] === "STITCH") { box.appendChild(tailor(n)); return; }
-      var or = orderRow(n[0]), about = frag(ltr(label(n[0])), or && or[WHO] ? " " + or[WHO] : "", " – ", num(n[3]), " " + T("pcs"), n[2] ? " – " + T(n[2]) : "");
-      var a = btn(T("finish"), "done", function () { finish(n); }), b = btn(T("give"), "", function () { giveBack(n); });
-      a.disabled = b.disabled = isBusy(n);
-      box.appendChild(el("div", "now", el("div", "", el("b", "", about), or ? el("div", "", due(or)) : null, el("div", "m", (me.kinds.length > 1 ? WORDS[lang].kinds[n[1]] + " · " : "") + T("since", span((Date.now() - Date.parse(n[4])) / 60000)))), el("div", "acts", a, b)));
-    });
+    var box = $("going"); box.textContent = ""; box.hidden = true;
+    if (!me) return;
+    var sewTab = kind() === "STITCH", cards = sewTab ? board() : [], rest = me.now.filter(function (n) { return !(sewTab && n[1] === "STITCH"); });
+    if (!cards.length && !rest.length) return;
+    box.hidden = false;
+    box.appendChild(el("h2", "", T(cards.length ? "myOrders" : "going"), " ", el("span", "cnt", P.txt(cards.length + rest.length))));
+    cards.forEach(function (c) { box.appendChild(orderCard(c)); });
+    rest.forEach(function (n) { box.appendChild(n[1] === "STITCH" ? tailor(n) : nowRow(n)); });
   }
-  // finished work that the shop's PC has not saved yet (the website's green "waiting for the shop" box)
+  function nowRow(n) {
+    var or = orderRow(n[0]), a = btn("✓ " + T("doneAdd"), "done", function () { finish(n); }), b = btn(T("give"), "giveb", function () { giveBack(n); });
+    a.disabled = b.disabled = isBusy(n);
+    return el("div", "ord in", el("div", "l1", el("b", "", ltr(label(n[0]))), or ? due(or) : null),
+      el("div", "l2", or && or[WHO] ? frag(el("span", "who", or[WHO]), " · ") : null, num(n[3]), " " + T("pcs"), n[2] ? " · " + ICO[n[2]] + T(n[2]) : ""),
+      el("div", "m", (me.kinds.length > 1 ? WORDS[lang].kinds[n[1]] + " · " : "") + T("since", span((Date.now() - Date.parse(n[4])) / 60000))), el("div", "acts", a, b));
+  }
+  // his orders: the ones in his hands, and the stitched ones not ready yet (his own pieces, from his saved stitching)
+  function board() {
+    var hands = {}, sew = {}, fin = {}, finOn = me.kinds.indexOf("FINISH") >= 0, out = [];
+    me.now.forEach(function (n) { if (n[1] === "STITCH") (hands[n[0]] = hands[n[0]] || []).push(n); });
+    if (finOn && open && me.stats) {
+      ((me.stats.STITCH || {}).work || []).forEach(function (w) { sew[w[1]] = (sew[w[1]] || 0) + (+w[2] || 0); });
+      ((me.stats.FINISH || {}).work || []).forEach(function (w) { fin[w[1]] = (fin[w[1]] || 0) + (+w[2] || 0); });
+      // sent and not answered yet: not twice
+      P.queue().forEach(function (x) { if (x.k === "add" && x.v && x.v.k === "FINISH" && (x.st === "wait" || x.st === "sent")) fin[x.v.o] = (fin[x.v.o] || 0) + (+x.v.q || 0); });
+    }
+    var nos = Object.keys(hands); Object.keys(sew).forEach(function (o) { if (nos.indexOf(o) < 0) nos.push(o); });
+    nos.forEach(function (o) {
+      var r = orderRow(+o), h = hands[o] || [], his = 0, can = 0;
+      if (r && finOn) { his = Math.max(0, Math.min((sew[o] || 0) - (fin[o] || 0), need(r, "FINISH"))); can = Math.max(0, Math.min(his, r[LEFT.FINISH] || 0)); }
+      if (h.length || his > 0) out.push({ no: +o, r: r, h: h, his: his, n: can, d: r ? P.dayOf(r[DUE]) : "" });
+    });
+    // what needs him now first: in his hands, then ready to finish, then waiting; the first to deliver first
+    return out.sort(function (a, b) { return (b.h.length > 0) - (a.h.length > 0) || (b.n > 0) - (a.n > 0) || (a.d || "9").localeCompare(b.d || "9") || a.no - b.no; }).slice(0, 40);
+  }
+  // how far the order is: cut → stitched → buttons → bottom cutting → ready (only the steps this order has)
+  function steps(c) {
+    var r = c.r, ol = el("ol", "steps"), i = 0;
+    if (!r) return null;
+    function add(word, done, of, now) {
+      if (!(of > 0)) return;
+      var st = done >= of ? "ok" : now ? "now" : done > 0 ? "half" : "";
+      i++; ol.appendChild(el("li", st, el("i", "", st === "ok" ? "✓" : String(i)), el("span", "", word), st !== "ok" ? el("small", "", P.txt(Math.max(0, done)) + "/" + P.txt(of)) : null));
+    }
+    add(T("stCut"), r[3] - r[LEFT.CUT], r[3]);
+    add(T("stSew"), r[3] - r[LEFT.STITCH], r[3], c.h.length > 0);
+    add(T("stBtn"), (r[5] || 0) - (r[4] || 0), r[5] || 0);
+    if (r[BOT] >= 0) add(T("stBot"), r[BOT], r[3]);
+    if (me.kinds.indexOf("FINISH") >= 0 && r[FIN] !== undefined) add(T("finDone"), r[FIN] || 0, r[3], c.n > 0);
+    return ol;
+  }
+  function orderCard(c) {
+    var r = c.r, d = r ? due(r) : null, tags = el("div", "tl2"), acts = el("div", "acts");
+    c.h.forEach(function (n) { tags.appendChild(mineTag(n)); });
+    if (c.his > 0) tags.appendChild(el("span", "pill", "✓ " + T("finMine", P.txt(c.his))));
+    // the one place for his button: Stitching done → (waiting for buttons + bottom cutting) → Ready
+    c.h.forEach(function (n) {
+      var a = btn("🧵 " + T("sewEnd") + (c.h.length > 1 && n[2] ? " · " + T(n[2]) : ""), "done", function () { finish(n); }), b = btn(T("give") + (c.h.length > 1 && n[2] ? " · " + T(n[2]) : ""), "giveb", function () { giveBack(n); });
+      a.disabled = b.disabled = isBusy(n);
+      acts.appendChild(sinceLine(n)); acts.appendChild(a); acts.appendChild(b);
+    });
+    if (c.n > 0) acts.appendChild(btn(T("finBtn") + " (" + P.txt(c.n) + ")", "fin", function () { finishing(c); }));
+    else if (c.his > 0 && !c.h.length) acts.appendChild(el("div", "waitbar", "⏳ " + wait(r, "FINISH")));
+    return el("div", "ord" + (c.h.length ? " in" : c.n > 0 ? " go" : " wt"),
+      el("div", "l1", el("b", "", ltr(label(c.no))), d), r ? el("div", "l2", r[WHO] ? frag(el("span", "who", r[WHO]), " · ") : null, num(r[3]), " " + T("pcs")) : null,
+      steps(c), tags, acts);
+  }
+  // finished work that the shop's PC has not saved yet (the green "waiting for the shop" box)
   function sentq() {
     var box = $("sentq"), list = me ? P.queue().filter(function (x) { return x.k === "add" && x.v && (x.st === "wait" || x.st === "sent"); }) : [];
     box.textContent = ""; box.hidden = !list.length;
@@ -336,59 +397,33 @@
     var c = el("div", "chips");
     list.forEach(function (x) { c.appendChild(el("span", "", ltr("#" + x.v.o + " ×" + P.txt(x.v.q)))); });
     box.appendChild(el("h2", "", "✓ " + T("sentT"))); box.appendChild(c);
-  }
-  // ---------------------------------------------------------------- a tailor's finishing: after his stitching is saved, one tap when those pieces are finished
-  // (only tailors, only while the shop has the finishing step; no pay of its own – the PC saves it as FINISH at rate 0)
-  function finq() {
-    var box = $("finq"); box.textContent = ""; box.hidden = true;
-    if (!me || !open || !me.stats || kind() !== "STITCH" || me.kinds.indexOf("FINISH") < 0) return;
-    var sew = {}, fin = {};
-    ((me.stats.STITCH || {}).work || []).forEach(function (w) { sew[w[1]] = (sew[w[1]] || 0) + (+w[2] || 0); });
-    ((me.stats.FINISH || {}).work || []).forEach(function (w) { fin[w[1]] = (fin[w[1]] || 0) + (+w[2] || 0); });
-    // sent and not answered yet: not twice
-    P.queue().forEach(function (x) { if (x.k === "add" && x.v && x.v.k === "FINISH" && (x.st === "wait" || x.st === "sent")) fin[x.v.o] = (fin[x.v.o] || 0) + (+x.v.q || 0); });
-    var rows = Object.keys(sew).map(function (o) {
-      var r = orderRow(+o); if (!r) return null;
-      var his = sew[o] - (fin[o] || 0), all = need(r, "FINISH");
-      return his > 0 && all > 0 ? { no: +o, r: r, his: Math.min(his, all), n: Math.max(0, Math.min(his, all, r[LEFT.FINISH] || 0)), d: P.dayOf(r[DUE]) } : null;
-    }).filter(Boolean).sort(function (a, b) { return (b.n > 0) - (a.n > 0) || (a.d || "9").localeCompare(b.d || "9") || a.no - b.no; });
-    if (!rows.length) return;
-    box.hidden = false;
-    box.appendChild(el("h2", "", T("finTitle"), " ", ltr("(" + P.txt(rows.length) + ")")));
-    box.appendChild(el("p", "m", T("finHint")));
-    rows.slice(0, 30).forEach(function (x) {
-      var line = el("div", "now", el("div", "l1", el("b", "", ltr(label(x.no))), " ", x.r[WHO] ? el("span", "who", x.r[WHO]) : null, " · ", num(x.r[3]), " " + T("pcs")),
-        due(x.r) ? el("div", "", due(x.r)) : null, el("div", "m", T("finMine", P.txt(x.his))), far(x.r, "FINISH"));
-      if (x.n > 0) {
-        var b = btn(T("finBtn") + " (" + P.txt(x.n) + ")", "fin", function () { finishing(x); });
-        line.appendChild(el("div", "acts", b));
-      } else line.appendChild(el("p", "tag", wait(x.r, "FINISH")));   // after the buttons and the bottom cutting
-      box.appendChild(line);
-    });
-  }
-  function finishing(x) {
+  }  function finishing(x) {
     P.ask(T("finBtn") + " #" + x.no, [{ type: "info", label: frag(ltr(label(x.no)), x.r[WHO] ? " " + x.r[WHO] : "") }, { k: "q", label: T("qty"), type: "num", value: x.n }],
       { ok: T("finBtn"), cancel: T("back"), number: T("number") },
       function (v) { return v.q <= 0 || v.q * 2 % 1 ? T("typeQty") : v.q > x.n ? T("over", P.txt(x.n)) : null; },
-      function (v) { P.send("add", { o: x.no, q: v.q, k: "FINISH", s: "", t: Date.now() }, T("finBtn") + " #" + x.no + " ×" + P.txt(v.q)); finq(); });
+      function (v) { P.send("add", { o: x.no, q: v.q, k: "FINISH", s: "", t: Date.now() }, T("finBtn") + " #" + x.no + " ×" + P.txt(v.q)); going(); });
   }
   function isBusy(n) { return P.queue().some(function (x) { return (x.k === "drop" || x.k === "add") && x.v.o === n[0] && x.v.k === n[1] && x.v.s === n[2] && (x.st === "wait" || x.st === "sent"); }); }
   function giveBack(n) { P.ask(T("give"), [{ type: "info", label: frag(ltr("#" + n[0]), " – ", num(n[3]), " " + T("pcs")) }], { ok: T("give"), cancel: T("back"), number: T("number") }, null, function () { P.send("drop", { o: n[0], k: n[1], s: n[2] }, T("give") + " #" + n[0]); }); }
-  // a tailor's order in hand: the order's summer / winter and how much is cut, his part, the customer, what it brings him
-  function tailor(n) {
-    var or = orderRow(n[0]), x = or && or[SEAS], tags = el("div", "tl2"), ico = { S: "☀ ", W: "❄ " };
-    if (x) ["S", "W"].forEach(function (k, i) { if (x[i] > 0) tags.appendChild(el("span", "pill " + k, ico[k] + T(k) + " ", num(x[i]), x.length > 2 ? frag(" · ✂ ", ltr(P.txt(x[2 + i]) + "/" + P.txt(x[i]))) : null)); });
-    tags.appendChild(el("span", "pill mine", "🧵 " + T("mine2") + " ", n[2] ? ico[n[2]] + T(n[2]) + " " : "", num(n[3])));
-    var money = 0, pl = me.plan;
-    if (pl && (pl[0] === "P" || rate("STITCH") > 0)) money = rate("STITCH") * n[3];
-    else if (pl && pl[0] === "T" && pl[2] > 0 && pl[3] > 0) { var pcs = monthPcs(); money = (Math.max(0, pcs + n[3] - pl[2]) - Math.max(0, pcs - pl[2])) * pl[3]; }   // only the pieces past the target bring extra
-    var about = [or && or[WHO] ? or[WHO] : "", or ? frag(num(or[3]), " " + T("pcs")) : "", frag(num(n[3]), " " + T("pcs")), money > 0 ? el("b", "", sar(money)) : ""].filter(Boolean), line = el("div", "tl3");
-    about.forEach(function (p, i) { if (i) line.appendChild(document.createTextNode(" · ")); line.appendChild(typeof p === "string" ? el("span", "who", p) : p); });
-    var a = btn("✓ " + T("doneAdd"), "done", function () { finish(n); }), b = btn(T("give"), "", function () { giveBack(n); });
-    a.disabled = b.disabled = isBusy(n);
-    return el("div", "now tl", el("div", "l1", el("b", "", ltr(label(n[0]))), or ? due(or) : null), tags, line, el("div", "m", T("since", span((Date.now() - Date.parse(n[4])) / 60000))), el("div", "acts", a, b));
+  // what a started piece brings him: per piece, or – on a target – only the pieces past the target
+  function earn(n) {
+    var pl = me.plan;
+    if (pl && (pl[0] === "P" || rate("STITCH") > 0)) return rate("STITCH") * n[3];
+    if (pl && pl[0] === "T" && pl[2] > 0 && pl[3] > 0) { var pcs = monthPcs(); return (Math.max(0, pcs + n[3] - pl[2]) - Math.max(0, pcs - pl[2])) * pl[3]; }
+    return 0;
   }
-  function finish(n) {
+  var ICO = { S: "☀ ", W: "❄ " };
+  function mineTag(n) { return el("span", "pill mine", "🧵 " + T("mine2") + " ", n[2] ? ICO[n[2]] + T(n[2]) + " " : "", num(n[3])); }
+  function sinceLine(n) { var m = earn(n); return el("div", "m", T("since", span((Date.now() - Date.parse(n[4])) / 60000)), m > 0 ? frag(" · ", el("b", "", sar(m))) : null); }
+  // a tailor's order in hand, seen from another tab (cutting …): the same card without the steps
+  function tailor(n) {
+    var or = orderRow(n[0]), x = or && or[SEAS], tags = el("div", "tl2");
+    if (x) ["S", "W"].forEach(function (k, i) { if (x[i] > 0) tags.appendChild(el("span", "pill " + k, ICO[k] + T(k) + " ", num(x[i]), x.length > 2 ? frag(" · ✂ ", ltr(P.txt(x[2 + i]) + "/" + P.txt(x[i]))) : null)); });
+    tags.appendChild(mineTag(n));
+    var a = btn("🧵 " + T("sewEnd"), "done", function () { finish(n); }), b = btn(T("give"), "giveb", function () { giveBack(n); });
+    a.disabled = b.disabled = isBusy(n);
+    return el("div", "ord in tl", el("div", "l1", el("b", "", ltr(label(n[0]))), or ? due(or) : null), or && or[WHO] ? el("div", "l2", el("span", "who", or[WHO]), " · ", num(or[3]), " " + T("pcs")) : null, tags, sinceLine(n), el("div", "acts", a, b));
+  }  function finish(n) {
     var r = orderRow(n[0]), fit = r && r[FIT] && (n[1] === "CUT" ? !r[FITCUT] && !r[FITDONE] : n[1] === "STITCH" && !r[FITDONE]);
     P.ask(T("finish") + " #" + n[0], [{ type: "info", label: T("since", span((Date.now() - Date.parse(n[4])) / 60000)) }, { k: "q", label: T("qty"), type: "num", value: n[3] }].concat(fit ? [{ k: "fit", label: T("fit"), type: "check" }] : []),
       { ok: T("finish"), cancel: T("back"), number: T("number") },
@@ -562,7 +597,7 @@
     if (hasDay()) { var b = $("day"); b.max = day(); b.min = P.add(day(), -62); if (!b.value || document.activeElement !== b && b.value > b.max) b.value = day(); }
     if (!$("qty").value) $("qty").value = "1";
     $("scan").hidden = !canScan();
-    tabs(); kinds(); head(); left(); going(); sentq(); finq(); todo(); mine(); cash();
+    tabs(); kinds(); head(); left(); going(); sentq(); todo(); mine(); cash();
   }
   function login(msg) {
     $("app").hidden = true; $("login").hidden = false; fresh = {}; tab = "work"; olist = ""; $("wq").value = ""; $("sum").textContent = $("goal").textContent = $("pcash").textContent = $("about").textContent = $("mine").textContent = $("going").textContent = $("todo").textContent = $("had").textContent = "";
