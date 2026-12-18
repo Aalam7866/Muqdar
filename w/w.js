@@ -3,7 +3,7 @@
    The link: /w/#w=base64url("W1|project|apiKey|account|name") (older links: no name) – the part after # never goes to a server. */
 (function () {
   "use strict";
-  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); finq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, show = P.show;
 
   // ---------------------------------------------------------------- words
@@ -70,6 +70,9 @@
     newDay: ["Change the day", "تغيير اليوم", "دن بدلیں", "दिन बदलें"], rightDay: ["The right day of this work", "يوم العمل الصحيح", "اس کام کا صحیح دن", "इस काम का सही दिन"], otherDay: ["Choose another day.", "اختر يوماً آخر.", "دوسرا دن چنیں۔", "दूसरा दिन चुनें।"], given: ["Given to you", "استلمت", "آپ کو دیا گیا", "आपको दिया गया"],
     mine2: ["Mine:", "لي:", "میرا:", "मेरा:"], doneAdd: ["Finished – add to my account", "انتهيت – أضف لحسابي", "مکمل – میرے حساب میں ڈالیں", "पूरा – मेरे खाते में जोड़ें"], perExtra: ["+{n} SAR each extra pc", "+{n} ر.س لكل قطعة زائدة", "+{n} ریال ہر زائد پیس پر", "+{n} रियाल हर ज़्यादा पीस पर"],
     wPrev: ["Waiting for the stitching / buttons", "بانتظار الخياطة / الزرار", "سلائی / بٹن کا انتظار", "सिलाई / बटन का इंतज़ार"], wBot: ["Waiting for the bottom cutting", "بانتظار قص الذيل", "دامن کی کٹائی کا انتظار", "बॉटम कटाई का इंतज़ार"],
+    finTitle: ["Finishing to do", "التفنيش المتبقي", "باقی فنشنگ", "बाकी फ़िनिशिंग"],
+    finHint: ["After your stitching: press when the pieces are finished. No extra pay – it is part of your stitching.", "بعد خياطتك: اضغط عند انتهاء تفنيش القطع. بدون أجر إضافي – جزء من خياطتك.", "اپنی سلائی کے بعد: فنشنگ مکمل ہو تو دبائیں۔ الگ اجرت نہیں – یہ آپ کی سلائی کا حصہ ہے۔", "अपनी सिलाई के बाद: फ़िनिशिंग पूरी होने पर दबाएँ। अलग पैसे नहीं – यह आपकी सिलाई का हिस्सा है।"],
+    finBtn: ["✓ Finishing done", "✓ انتهى التفنيش", "✓ فنشنگ مکمل", "✓ फ़िनिशिंग पूरी"], finMine: ["stitched by you: {n}", "خياطتك: {n}", "آپ کی سلائی: {n}", "आपकी सिलाई: {n}"],
     botDone: ["Bottom", "الذيل", "دامن", "बॉटम"], finDone: ["Ready", "جاهز", "تیار", "तैयार"], noPay: ["Finishing is part of your stitching – no extra price", "التفنيش جزء من خياطتك – بدون سعر إضافي", "فنشنگ آپ کی سلائی کا حصہ ہے – الگ ریٹ نہیں", "फ़िनिशिंग आपकी सिलाई का हिस्सा है – अलग रेट नहीं"]
   };
   Object.keys(MORE).forEach(function (k) { ["en", "ar", "ur", "hi"].forEach(function (l, i) { WORDS[l][k] = MORE[k][i]; }); });
@@ -293,6 +296,41 @@
       box.appendChild(el("div", "now", el("div", "", el("b", "", about), or ? el("div", "", due(or)) : null, el("div", "m", (me.kinds.length > 1 ? WORDS[lang].kinds[n[1]] + " · " : "") + T("since", span((Date.now() - Date.parse(n[4])) / 60000)))), el("div", "acts", a, b)));
     });
   }
+  // ---------------------------------------------------------------- a tailor's finishing: after his stitching is saved, one tap when those pieces are finished
+  // (only tailors, only while the shop has the finishing step; no pay of its own – the PC saves it as FINISH at rate 0)
+  function finq() {
+    var box = $("finq"); box.textContent = ""; box.hidden = true;
+    if (!me || !open || !me.stats || kind() !== "STITCH" || me.kinds.indexOf("FINISH") < 0) return;
+    var sew = {}, fin = {};
+    ((me.stats.STITCH || {}).work || []).forEach(function (w) { sew[w[1]] = (sew[w[1]] || 0) + (+w[2] || 0); });
+    ((me.stats.FINISH || {}).work || []).forEach(function (w) { fin[w[1]] = (fin[w[1]] || 0) + (+w[2] || 0); });
+    // sent and not answered yet: not twice
+    P.queue().forEach(function (x) { if (x.k === "add" && x.v && x.v.k === "FINISH" && (x.st === "wait" || x.st === "sent")) fin[x.v.o] = (fin[x.v.o] || 0) + (+x.v.q || 0); });
+    var rows = Object.keys(sew).map(function (o) {
+      var r = orderRow(+o); if (!r) return null;
+      var his = sew[o] - (fin[o] || 0), all = need(r, "FINISH");
+      return his > 0 && all > 0 ? { no: +o, r: r, his: Math.min(his, all), n: Math.max(0, Math.min(his, all, r[LEFT.FINISH] || 0)), d: P.dayOf(r[DUE]) } : null;
+    }).filter(Boolean).sort(function (a, b) { return (b.n > 0) - (a.n > 0) || (a.d || "9").localeCompare(b.d || "9") || a.no - b.no; });
+    if (!rows.length) return;
+    box.hidden = false;
+    box.appendChild(el("h2", "", T("finTitle"), " ", ltr("(" + P.txt(rows.length) + ")")));
+    box.appendChild(el("p", "m", T("finHint")));
+    rows.slice(0, 30).forEach(function (x) {
+      var line = el("div", "now", el("div", "l1", el("b", "", ltr(label(x.no))), " ", x.r[WHO] ? el("span", "who", x.r[WHO]) : null, " · ", num(x.r[3]), " " + T("pcs")),
+        due(x.r) ? el("div", "", due(x.r)) : null, el("div", "m", T("finMine", P.txt(x.his))));
+      if (x.n > 0) {
+        var b = btn(T("finBtn") + " (" + P.txt(x.n) + ")", "fin", function () { finishing(x); });
+        line.appendChild(el("div", "acts", b));
+      } else line.appendChild(el("p", "tag", T(x.r[BOT] >= 0 && x.r[BOT] < x.r[3] ? "wBot" : "wPrev")));
+      box.appendChild(line);
+    });
+  }
+  function finishing(x) {
+    P.ask(T("finBtn") + " #" + x.no, [{ type: "info", label: frag(ltr(label(x.no)), x.r[WHO] ? " " + x.r[WHO] : "") }, { k: "q", label: T("qty"), type: "num", value: x.n }],
+      { ok: T("finBtn"), cancel: T("back"), number: T("number") },
+      function (v) { return v.q <= 0 || v.q * 2 % 1 ? T("typeQty") : v.q > x.n ? T("over", P.txt(x.n)) : null; },
+      function (v) { P.send("add", { o: x.no, q: v.q, k: "FINISH", s: "", t: Date.now() }, T("finBtn") + " #" + x.no + " ×" + P.txt(v.q)); finq(); });
+  }
   function isBusy(n) { return P.queue().some(function (x) { return (x.k === "drop" || x.k === "add") && x.v.o === n[0] && x.v.k === n[1] && x.v.s === n[2] && (x.st === "wait" || x.st === "sent"); }); }
   function giveBack(n) { P.ask(T("give"), [{ type: "info", label: frag(ltr("#" + n[0]), " – ", num(n[3]), " " + T("pcs")) }], { ok: T("give"), cancel: T("back"), number: T("number") }, null, function () { P.send("drop", { o: n[0], k: n[1], s: n[2] }, T("give") + " #" + n[0]); }); }
   // a tailor's order in hand: the order's summer / winter and how much is cut, his part, the customer, what it brings him
@@ -476,7 +514,7 @@
     if (hasDay()) { var b = $("day"); b.max = day(); b.min = P.add(day(), -62); if (!b.value || document.activeElement !== b && b.value > b.max) b.value = day(); }
     if (!$("qty").value) $("qty").value = "1";
     $("scan").hidden = !canScan();
-    tabs(); kinds(); head(); left(); going(); todo(); mine(); cash();
+    tabs(); kinds(); head(); left(); going(); finq(); todo(); mine(); cash();
   }
   function login(msg) {
     $("app").hidden = true; $("login").hidden = false; fresh = {}; tab = "work"; olist = ""; $("wq").value = ""; $("sum").textContent = $("goal").textContent = $("pcash").textContent = $("about").textContent = $("mine").textContent = $("going").textContent = $("todo").textContent = $("had").textContent = "";
