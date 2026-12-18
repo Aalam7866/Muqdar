@@ -3,7 +3,7 @@
    The link: /w/#w=base64url("W1|project|apiKey|account|name") (older links: no name) – the part after # never goes to a server. */
 (function () {
   "use strict";
-  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); finq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); sentq(); finq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, show = P.show;
 
   // ---------------------------------------------------------------- words
@@ -60,7 +60,13 @@
   };
   // words added with the old website's worker page (his month, all open orders, why an order waits, the right day)
   var MORE = {
-    hello: ["Hello,", "أهلاً،", "سلام،", "नमस्ते,"], tWork: ["Work", "العمل", "کام", "काम"], tMine: ["My work", "حسابي", "میرا کام", "मेरा काम"], tCash: ["Money", "الفلوس", "پیسے", "पैसे"],
+    hello: ["Hello,", "أهلاً،", "سلام،", "नमस्ते,"], tWork: ["Work", "العمل", "کام", "काम"], tMine: ["My work", "حسابي", "میرا کام", "मेरा काम"], tCash: ["Deductions & paid", "الخصم والمدفوع", "کٹوتی اور ادائیگی", "कटौती और भुगतान"],
+    forYou: ["{n} pcs for you", "{n} قطعة لك", "آپ کے لیے {n} پیس", "आपके लिए {n} पीस"], waitW: ["waiting", "بالانتظار", "انتظار میں", "इंतज़ार में"], dueW: ["Due:", "التسليم:", "ڈیلیوری:", "डिलीवरी:"], fitP: ["Fitting piece", "بروفة", "ٹرائی پیس", "ट्रायल पीस"],
+    findB: ["🔍 Find", "🔍 بحث", "🔍 تلاش", "🔍 खोजें"], noHint: ["Type the order number from the paper, or scan its barcode.", "اكتب رقم الطلب من الورقة، أو امسح الباركود.", "کاغذ سے آرڈر نمبر لکھیں، یا بارکوڈ سکین کریں۔", "कागज़ से ऑर्डर नंबर लिखें, या बारकोड स्कैन करें।"],
+    sentT: ["Finished – waiting for the shop", "انتهى – بانتظار المحل", "مکمل – دکان کا انتظار", "पूरा – दुकान का इंतज़ार"], cutDone: ["Cutting done – add to my account", "انتهى القص – أضف لحسابي", "کٹائی مکمل – میرے حساب میں ڈالیں", "कटाई पूरी – मेरे खाते में जोड़ें"],
+    ltCUT: ["Cutting – waiting to be cut", "القص – بانتظار القص", "کٹائی – کٹنے کے لیے", "कटाई – कटने के लिए"], ltSTITCH: ["Stitching – cut, ready to stitch", "الخياطة – مقصوص وجاهز للخياطة", "سلائی – کٹا ہوا، سلائی کے لیے تیار", "सिलाई – कटा हुआ, सिलाई के लिए तैयार"],
+    ltHINGE: ["Buttons – stitched, ready for buttons", "الزرار – مخيط وجاهز للزرار", "بٹن – سلا ہوا، بٹن کے لیے تیار", "बटन – सिला हुआ, बटन के लिए तैयार"], ltEMBROIDERY: ["Embroidery – open orders", "التطريز – الطلبات المفتوحة", "کڑھائی – کھلے آرڈر", "कढ़ाई – खुले ऑर्डर"],
+    ltBOTTOM: ["Bottom cutting – stitched pieces", "قص الذيل – قطع مخيطة", "دامن کی کٹائی – سلے ہوئے پیس", "बॉटम कटाई – सिले हुए पीस"], ltFINISH: ["Finishing – ready to finish", "التفنيش – جاهز للتفنيش", "فنشنگ – فنش کے لیے تیار", "फ़िनिशिंग – फ़िनिश के लिए तैयार"],
     monthPcs: ["Pieces this month", "قطع هذا الشهر", "اس مہینے کے پیس", "इस महीने के पीस"], earned: ["Earned", "الأجر", "کمائی", "कमाई"], toGet: ["Still to get", "الباقي لك", "باقی ملنا ہے", "बाकी मिलना है"], sar: ["SAR", "ر.س", "ریال", "रियाल"],
     salary: ["Salary", "الراتب", "تنخواہ", "तनख्वाह"], goal: ["Target", "الهدف", "ٹارگٹ", "टारगेट"], goalLeft: ["to the target: {n}", "الباقي للهدف: {n}", "ٹارگٹ تک باقی: {n}", "टारगेट तक बाकी: {n}"], extra: ["extra: {n}", "زائدة: {n}", "زیادہ: {n}", "ज़्यादा: {n}"],
     forMe: ["For me", "لي", "میرے لیے", "मेरे लिए"], allOpen: ["All open", "كل المفتوح", "سب کھلے", "सभी खुले"], cut: ["Cut", "مقصوص", "کٹا", "कटा"], sewn: ["Stitched", "مخيط", "سلا", "सिला"], busy: ["In work", "قيد العمل", "کام جاری", "काम चालू"], ofOrder: ["Order", "الطلب", "آرڈر", "ऑर्डर"],
@@ -71,8 +77,9 @@
     mine2: ["Mine:", "لي:", "میرا:", "मेरा:"], doneAdd: ["Finished – add to my account", "انتهيت – أضف لحسابي", "مکمل – میرے حساب میں ڈالیں", "पूरा – मेरे खाते में जोड़ें"], perExtra: ["+{n} SAR each extra pc", "+{n} ر.س لكل قطعة زائدة", "+{n} ریال ہر زائد پیس پر", "+{n} रियाल हर ज़्यादा पीस पर"],
     wPrev: ["Waiting for the stitching / buttons", "بانتظار الخياطة / الزرار", "سلائی / بٹن کا انتظار", "सिलाई / बटन का इंतज़ार"], wBot: ["Waiting for the bottom cutting", "بانتظار قص الذيل", "دامن کی کٹائی کا انتظار", "बॉटम कटाई का इंतज़ार"],
     finTitle: ["Finishing to do", "التفنيش المتبقي", "باقی فنشنگ", "बाकी फ़िनिशिंग"],
-    finHint: ["After your stitching: press when the pieces are finished. No extra pay – it is part of your stitching.", "بعد خياطتك: اضغط عند انتهاء تفنيش القطع. بدون أجر إضافي – جزء من خياطتك.", "اپنی سلائی کے بعد: فنشنگ مکمل ہو تو دبائیں۔ الگ اجرت نہیں – یہ آپ کی سلائی کا حصہ ہے۔", "अपनी सिलाई के बाद: फ़िनिशिंग पूरी होने पर दबाएँ। अलग पैसे नहीं – यह आपकी सिलाई का हिस्सा है।"],
+    finHint: ["Your stitched pieces come here; once their buttons and bottom cutting are done, press when they are finished = ready. No extra pay – it is part of your stitching.", "قطعك المخيطة تظهر هنا؛ بعد الزرار وقص الذيل اضغط عند انتهاء التفنيش = جاهز. بدون أجر إضافي – جزء من خياطتك.", "آپ کے سلے ہوئے پیس یہاں آتے ہیں؛ بٹن اور دامن کی کٹائی کے بعد فنشنگ مکمل ہو تو دبائیں = تیار۔ الگ اجرت نہیں – یہ آپ کی سلائی کا حصہ ہے۔", "आपके सिले हुए पीस यहाँ आते हैं; बटन और बॉटम कटाई के बाद फ़िनिशिंग पूरी होने पर दबाएँ = तैयार। अलग पैसे नहीं – यह आपकी सिलाई का हिस्सा है।"],
     finBtn: ["✓ Finishing done", "✓ انتهى التفنيش", "✓ فنشنگ مکمل", "✓ फ़िनिशिंग पूरी"], finMine: ["stitched by you: {n}", "خياطتك: {n}", "آپ کی سلائی: {n}", "आपकी सिलाई: {n}"],
+    wFor: ["Waiting for: {n}", "بانتظار: {n}", "انتظار: {n}", "इंतज़ार: {n}"],
     botDone: ["Bottom", "الذيل", "دامن", "बॉटम"], finDone: ["Ready", "جاهز", "تیار", "तैयार"], noPay: ["Finishing is part of your stitching – no extra price", "التفنيش جزء من خياطتك – بدون سعر إضافي", "فنشنگ آپ کی سلائی کا حصہ ہے – الگ ریٹ نہیں", "फ़िनिशिंग आपकी सिलाई का हिस्सा है – अलग रेट नहीं"]
   };
   Object.keys(MORE).forEach(function (k) { ["en", "ar", "ur", "hi"].forEach(function (l, i) { WORDS[l][k] = MORE[k][i]; }); });
@@ -84,8 +91,16 @@
   // ---------------------------------------------------------------- the shop's numbers (kept, so the app also opens without internet)
   var me = null, open = null, at = "", loading = false, offline = false;
   var LEFT = { CUT: 1, STITCH: 2, HINGE: 4, MEASURE: 6, ARRIVE: 8, EMBROIDERY: 13, BOTTOM: 20, FINISH: 21 }, FIT = 10, FITCUT = 11, FITDONE = 12, DUE = 15, HELD = 16, SEAS = 17, WHO = 18, SHOP = 19, BOT = 22, FIN = 23;   // WorkLink.OrderRows + WorkerApps.OpenRows
-  // the steps after stitching (WorkLink.Flow): bottom cutting once stitched (and the buttons / embroidery done), the tailor's finishing after it = ready
+  // the steps (WorkLink.Flow): cut → stitch → buttons + bottom cutting side by side, on the stitched pieces → the tailor's finishing once both are done = ready
   function need(r, k) { return k === "BOTTOM" ? r[3] - Math.max(0, r[BOT] || 0) : k === "FINISH" ? r[3] - (r[FIN] || 0) : r[LEFT[k]] || 0; }
+  // what an order still waits for before bottom cutting / finishing: "Waiting for: stitching / buttons / bottom cutting"
+  function wait(r, k) {
+    var w = [], K = WORDS[lang].kinds;
+    if (r[LEFT.STITCH] > 0) w.push(K.STITCH);
+    if (r[LEFT.EMBROIDERY] > 0) w.push(K.EMBROIDERY);
+    if (k === "FINISH") { if (r[LEFT.HINGE] > 0) w.push(K.HINGE); if (r[BOT] >= 0 && r[BOT] < r[3]) w.push(K.BOTTOM); }
+    return w.length ? T("wFor", w.join(" / ")) : T("wPrev");
+  }
   var START = ["CUT", "STITCH", "HINGE", "EMBROIDERY"];   // WorkNow.CanStart
   // what a piece of this kind brings him: the PC sends 0 for work that is in his salary (one worker can have both)
   function rate(k) { return me && me.rates && me.plan ? +me.rates[k] || 0 : 0; }
@@ -150,11 +165,15 @@
     if (se) ["S", "W"].forEach(function (k) { var b = btn(T(k) + " (" + P.txt(se[k]) + ")", "chip", function () { season = k; left(); }); b.setAttribute("aria-pressed", String(season === k)); b.disabled = se[k] <= 0; sb.appendChild(b); });
     if (se && se.S > 0 && se.W > 0) { var bb = btn(T("both"), "chip", function () { season = "B"; two = { S: Math.floor(se.S), W: Math.floor(se.W) }; left(); }); bb.setAttribute("aria-pressed", String(season === "B")); sb.appendChild(bb); } else if (season === "B") season = "";
     twoBox(se);
-    var rt = rate(kind()), pr = $("price"), q = season === "B" ? two.S + two.W : t.q; pr.hidden = !me || !me.rates || !me.plan || (me.plan[0] !== "P" && !rt) || !(q > 0);   // salary work: no price pr.textContent = "";
+    var rt = rate(kind()), pr = $("price"), q = season === "B" ? two.S + two.W : t.q; pr.hidden = !me || !me.rates || !me.plan || (me.plan[0] !== "P" && !rt) || !(q > 0);   // salary work: no price
+    pr.textContent = "";
     if (!pr.hidden) pr.appendChild(kind() === "FINISH" ? frag(T("noPay")) : rt ? frag(num(q), " × ", num(rt), " = ", sar(q * rt)) : frag(T("noRate")));
-    $("start").hidden = !me || START.indexOf(kind()) < 0;
+    // the buttons as on the website: cutting = "Cutting done" (green); stitching / buttons / embroidery = "Start work" first, "Finished" below; the rest = "Finished"
+    var k0 = me ? kind() : "", st = START.indexOf(k0) >= 0, first = st && k0 !== "CUT", s = $("save"), b0 = $("start");
+    b0.hidden = !me || !st; b0.className = first ? "go" : "go2"; b0.style.order = first ? "0" : "2";
+    s.className = first ? "go2" : "go ok"; s.style.order = "1";
     $("fitbox").hidden = !can; if (!can) $("fit").checked = false;
-    $("save").textContent = sure && sure === t.no + "/" + t.q ? T("anyway") : T("save");
+    s.textContent = sure && sure === t.no + "/" + t.q ? T("anyway") : k0 === "CUT" ? "✂ " + T("cutDone") : "✓ " + T("doneAdd");
   }
   function bad(text) { var l = $("left"); l.className = "bad"; l.textContent = text; }
   var season = "", two = { S: 0, W: 0 };   // "B": summer and winter together, so many of each
@@ -173,12 +192,12 @@
     return f;
   }
   function held(r) { var h = r[HELD] || {}; return P.sum(Object.keys(h), function (k) { return h[k]; }); }
-  function far(r) {
-    var d = el("div", "prog"), part = function (w, done, of) { if (of > 0) { if (d.childNodes.length) d.appendChild(document.createTextNode(" · ")); d.appendChild(el("b", done >= of ? "full" : "", w + " ", ltr(P.txt(Math.max(0, done)) + "/" + P.txt(of)))); } };
-    part(T("cut"), r[3] - r[LEFT.CUT], r[3]); part(T("sewn"), r[3] - r[LEFT.STITCH], r[3]);
-    if (kind() === "HINGE") part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (kind() === "EMBROIDERY") part(WORDS[lang].kinds.EMBROIDERY, r[14] - r[13], r[14]);
-    if ((kind() === "BOTTOM" || kind() === "FINISH") && r[BOT] !== undefined) { if (r[5]) part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (r[BOT] >= 0) part(T("botDone"), r[BOT], r[3]); if (kind() === "FINISH") part(T("finDone"), r[FIN], r[3]); }
-    if (held(r)) d.appendChild(frag(" · " + T("busy") + " ", num(held(r))));
+  function far(r, kk) {
+    var k = kk || kind(), d = el("div", "prog"), part = function (w, done, of) { if (of > 0) { if (d.childNodes.length) d.appendChild(document.createTextNode(" · ")); d.appendChild(el("b", done >= of ? "full" : "", w + " ", ltr(P.txt(Math.max(0, done)) + "/" + P.txt(of)))); } };
+    part("✂ " + T("cut"), r[3] - r[LEFT.CUT], r[3]); part("🧵 " + T("sewn"), r[3] - r[LEFT.STITCH], r[3]);
+    if (k === "HINGE") part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (k === "EMBROIDERY") part(WORDS[lang].kinds.EMBROIDERY, r[14] - r[13], r[14]);
+    if ((k === "BOTTOM" || k === "FINISH") && r[BOT] !== undefined) { if (r[5]) part(WORDS[lang].kinds.HINGE, r[5] - r[4], r[5]); if (r[BOT] >= 0) part(T("botDone"), r[BOT], r[3]); if (k === "FINISH") part(T("finDone"), r[FIN], r[3]); }
+    if (held(r)) d.appendChild(frag((d.childNodes.length ? " · " : "") + "🔄 " + T("busy") + " ", num(held(r))));
     return d;
   }
   function due(r) { var d = P.dayOf(r[DUE]), late = d.length === 10 && d < day(); return d.length === 10 ? el("span", late ? "due late" : "due", show(d), late ? " " + T("late") : null) : null; }
@@ -186,7 +205,7 @@
     var k = kind(), n = freeOf(r);
     if (n > 0 && ready(r, k, n) > 0) return "";
     if (n <= 0 && others(r) > 0) return T("wBusy");
-    if (k === "BOTTOM" || k === "FINISH") return n <= 0 && need(r, k) > 0 ? T(k === "BOTTOM" || !(r[BOT] >= 0) ? "wPrev" : "wBot") : "";
+    if (k === "BOTTOM" || k === "FINISH") return n <= 0 && need(r, k) > 0 ? wait(r, k) : "";
     if (n <= 0) return "";
     return T(k === "STITCH" ? "wCut" : k === "HINGE" ? "wSew" : "wTail");
   }
@@ -199,12 +218,14 @@
   function add(e) { e.preventDefault(); enterWork(false); }
   function enterWork(start) {
     var t = typed(), r = orderRow(t.no), duo = season === "B"; if (duo) t.q = two.S + two.W;
-    var fit = !start && $("fit").checked, key = t.no + "/" + t.q, may = r ? (start ? freeOf(r) : leftOf(r)) : 0;
+    var fit = !start && $("fit").checked, key = t.no + "/" + t.q, all = r ? (start ? freeOf(r) : leftOf(r)) : 0;
+    // only pieces that went through the step before: stitching what is cut, buttons on what is stitched (bottom / finishing: the PC's numbers)
+    var may = r ? ready(r, kind(), all) : 0, say = function () { return (may < all && why(r)) || T("over", P.txt(may)); };
     if (!(t.no > 0) || t.no % 1) { bad(T("typeNo")); $("no").focus(); return; }
     if (!(t.q > 0 || (fit && t.q === 0)) || t.q * 2 % 1 || t.q > 1000) { bad(T("typeQty")); $("qty").focus(); return; }
     if (r && seasons(r) && !season && t.q > 0) { bad(T("pick")); return; }
-    if (start && r && t.q > may) { bad(T("over", P.txt(may))); return; }
-    if (sure !== key && (!r || t.q > may)) { sure = key; left(); bad(r ? T("over", P.txt(may)) : T("none")); return; }
+    if (start && r && t.q > may) { bad(say()); return; }
+    if (sure !== key && (!r || t.q > may)) { sure = key; left(); bad(r ? say() : T("none")); return; }
     sure = "";
     var v = { o: t.no, q: t.q, k: kind(), s: season, t: Date.now() };
     if (fit) v.fit = 1;
@@ -234,24 +255,30 @@
       var n = freeOf(r), can = ready(r, kind(), n);
       return { no: r[0], r: r, n: can, left: need(r, kind()), d: P.dayOf(r[DUE]), fresh: fresh[kind() + r[0]] };
     }).filter(function (x) { return x.left > 0; }).sort(function (a, b) { return (b.n > 0) - (a.n > 0) || (a.d || "9").localeCompare(b.d || "9") || a.no - b.no; });
-    var mine = all.filter(function (x) { return x.n > 0; }), on = olist || (mine.length ? "me" : "all"), list = on === "me" ? mine : all, bar = el("div", "bar");
-    box.appendChild(el("h2", "", T("todo")));
+    // first "For me": only what he can do now (a tailor sees only cut pieces, buttons / bottom only stitched ones); "All open" looks ahead
+    var mine = all.filter(function (x) { return x.n > 0; }), on = olist || "me", list = on === "me" ? mine : all, bar = el("div", "seg"), k = kind();
     [["me", "forMe", mine], ["all", "allOpen", all]].forEach(function (x) { var b = btn(T(x[1]) + " (" + x[2].length + ")", "chip", function () { olist = x[0]; shown = 8; todo(); }); b.id = "l" + x[0]; b.setAttribute("aria-pressed", String(on === x[0])); bar.appendChild(b); });
-    bar.style.marginBottom = "10px"; box.appendChild(bar);
+    box.appendChild(el("div", "lhead", el("h2", "", WORDS[lang]["lt" + k] || T("todo")), bar));
     if (!list.length) box.appendChild(el("p", "m", T("noTodo")));
+    // one card per order: its number and what it means for him, the day to deliver, the customer, summer / winter, the fitting piece, how far it is
     list.slice(0, shown).forEach(function (x) {
-      var b = btn(null, x.n > 0 ? "item mine1" : "item", function () { choose(x.no); }), w = why(x.r);
-      b.appendChild(el("span", "l1", el("b", "", ltr(label(x.no))), el("span", "", x.n > 0 ? frag(num(x.n), " " + T("pcs")) : null, x.fresh ? el("span", "tag new", T("fresh1")) : null, w ? el("span", "tag", x.n > 0 ? w : w === T("wCut") ? T("notCut") : w) : null)));
-      if (x.r[WHO] || due(x.r)) b.appendChild(el("span", "l1", el("span", "who", x.r[WHO] || ""), due(x.r)));
-      b.appendChild(pills(x.r)); b.appendChild(far(x.r));
+      var d = due(x.r), late = !!d && / late/.test(d.className), w = why(x.r), b = btn(null, "item" + (x.n > 0 ? " mine1" : "") + (late ? " late" : ""), function () { choose(x.no); });
+      var stt = x.n > 0 ? el("span", "st ok", T("forYou", P.txt(x.n))) : others(x.r) > 0 || held(x.r) > 0 && !w ? el("span", "st blue", "🔄 " + T("busy")) : el("span", "st", w ? (w === T("wCut") ? T("notCut") : w) : T("waitW"));
+      b.appendChild(el("span", "l1", el("b", "", ltr(label(x.no))), el("span", "", stt, x.fresh ? el("span", "tag new", T("fresh1")) : null, x.n > 0 && w ? el("span", "tag", w) : null)));
+      if (d) b.appendChild(el("span", "l2", el("span", d.className, T("dueW") + " "), d));
+      b.appendChild(el("span", "l2", x.r[WHO] ? el("span", "who", x.r[WHO]) : null, x.r[WHO] ? " · " : null, num(x.r[3]), " " + T("pcs")));
+      b.appendChild(pills(x.r));
+      if (x.r[FIT] && !x.r[FITDONE]) b.appendChild(el("span", "pill fit", "🧷 " + T("fitP")));
+      b.appendChild(far(x.r));
       box.appendChild(b);
     });
     if (list.length > shown) box.appendChild(btn(T("more"), "", function () { shown += 20; todo(); }));
   }
-  // what can be done now: stitching what is cut, buttons when the stitching is finished, embroidery once the stitching has started
+  // what can be done now: stitching what is cut, buttons on what is stitched (bottom cutting: the PC sends only stitched pieces),
+  // embroidery once the stitching has started
   function ready(r, k, n) {
     if (k === "STITCH") return Math.min(n, Math.max(0, n - r[LEFT.CUT]));
-    if (k === "HINGE") return r[LEFT.STITCH] > 0 ? 0 : n;
+    if (k === "HINGE") return Math.min(n, Math.max(0, (r[3] - r[LEFT.STITCH]) - ((r[5] || 0) - (r[4] || 0))));
     if (k === "EMBROIDERY") return r[LEFT.STITCH] < r[3] || (r[HELD] || {}).STITCH > 0 ? n : 0;
     return n;
   }
@@ -296,6 +323,15 @@
       box.appendChild(el("div", "now", el("div", "", el("b", "", about), or ? el("div", "", due(or)) : null, el("div", "m", (me.kinds.length > 1 ? WORDS[lang].kinds[n[1]] + " · " : "") + T("since", span((Date.now() - Date.parse(n[4])) / 60000)))), el("div", "acts", a, b)));
     });
   }
+  // finished work that the shop's PC has not saved yet (the website's green "waiting for the shop" box)
+  function sentq() {
+    var box = $("sentq"), list = me ? P.queue().filter(function (x) { return x.k === "add" && x.v && (x.st === "wait" || x.st === "sent"); }) : [];
+    box.textContent = ""; box.hidden = !list.length;
+    if (box.hidden) return;
+    var c = el("div", "chips");
+    list.forEach(function (x) { c.appendChild(el("span", "", ltr("#" + x.v.o + " ×" + P.txt(x.v.q)))); });
+    box.appendChild(el("h2", "", "✓ " + T("sentT"))); box.appendChild(c);
+  }
   // ---------------------------------------------------------------- a tailor's finishing: after his stitching is saved, one tap when those pieces are finished
   // (only tailors, only while the shop has the finishing step; no pay of its own – the PC saves it as FINISH at rate 0)
   function finq() {
@@ -317,11 +353,11 @@
     box.appendChild(el("p", "m", T("finHint")));
     rows.slice(0, 30).forEach(function (x) {
       var line = el("div", "now", el("div", "l1", el("b", "", ltr(label(x.no))), " ", x.r[WHO] ? el("span", "who", x.r[WHO]) : null, " · ", num(x.r[3]), " " + T("pcs")),
-        due(x.r) ? el("div", "", due(x.r)) : null, el("div", "m", T("finMine", P.txt(x.his))));
+        due(x.r) ? el("div", "", due(x.r)) : null, el("div", "m", T("finMine", P.txt(x.his))), far(x.r, "FINISH"));
       if (x.n > 0) {
         var b = btn(T("finBtn") + " (" + P.txt(x.n) + ")", "fin", function () { finishing(x); });
         line.appendChild(el("div", "acts", b));
-      } else line.appendChild(el("p", "tag", T(x.r[BOT] >= 0 && x.r[BOT] < x.r[3] ? "wBot" : "wPrev")));
+      } else line.appendChild(el("p", "tag", wait(x.r, "FINISH")));   // after the buttons and the bottom cutting
       box.appendChild(line);
     });
   }
@@ -464,7 +500,7 @@
   function cash() {
     var box = $("pcash"); box.textContent = ""; if (!me.pay) return;
     var p = me.pay, names = WORDS[lang].payRows, all = me.money || [], m0 = day().slice(0, 7), of = function (ks) { return P.sum(all.filter(function (m) { return m[1] === m0 && ks.indexOf(m[2]) >= 0; }), function (m) { return m[3]; }); };
-    box.appendChild(el("section", "card", el("h2", "", ym(m0)), tot(T("given"), sar(of(["PAID", "ADV"]))), tot(WORDS[lang].money.BONUS, sar(of(["BONUS"]))), tot(WORDS[lang].money.DED, frag("− ", sar(of(["DED"]))), "bad")));
+    box.appendChild(el("section", "card", el("h2", "", ym(m0)), tot(T("given"), sar(of(["PAID", "ADV"])), "paid"), tot(WORDS[lang].money.BONUS, sar(of(["BONUS"])), "okk"), tot(WORDS[lang].money.DED, frag("− ", sar(of(["DED"]))), "bad")));
     box.appendChild(el("section", "card", el("h2", "", T("pay")), tbl([""].concat(p.map(function (m) { return ym(m[0]); })), names.map(function (n, i) { return [n].concat(p.map(function (m) { return num(m[i + 1]); })); })
       .filter(function (r, i) { return (i >= 7 && i <= 9) || p.some(function (m) { return m[i + 1]; }); }))));
     box.appendChild(el("section", "card", el("h2", "", T("entries")), all.length ? tbl([T("day0"), T("what"), T("sum")], all.map(function (m) { return [show(m[0]), frag(WORDS[lang].money[m[2]] || m[2], m[4] ? " – " + m[4] : ""), el("b", m[2] === "DED" ? "bad" : "", num(m[3]))]; })) : el("p", "m", T("empty"))));
@@ -472,7 +508,7 @@
   var tab = "work";
   function tabs() {
     var n = $("tabs"); n.textContent = ""; if (tab === "cash" && !me.pay) tab = "work";
-    [["work", T("tWork") + (me.now.length ? " (" + me.now.length + ")" : "")], ["mine", T("tMine")]].concat(me.pay ? [["cash", T("tCash")]] : []).forEach(function (x) {
+    [["work", "➕ " + T("tWork") + (me.now.length ? " (" + me.now.length + ")" : "")], ["mine", T("tMine")]].concat(me.pay ? [["cash", T("tCash")]] : []).forEach(function (x) {
       var b = btn(x[1], "", function () { tab = x[0]; tabs(); window.scrollTo(0, 0); }); b.id = "t" + x[0]; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(tab === x[0])); n.appendChild(b);
       $("p" + x[0]).hidden = tab !== x[0];
     });
@@ -492,7 +528,8 @@
   function words() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" || lang === "ur" ? "rtl" : "ltr";
-    [["ltitle", "title"], ["lpin", "pin"], ["lgo", "enter"], ["tno", "no"], ["tqty", "qty"], ["tday", "day"], ["tfit", "fit"], ["reload", "reload"], ["out", "out"], ["scan", "scan"], ["start", "start"]].forEach(function (x) { $(x[0]).textContent = T(x[1]); });
+    [["ltitle", "title"], ["lpin", "pin"], ["lgo", "enter"], ["tno", "no"], ["tqty", "qty"], ["tday", "day"], ["tfit", "fit"], ["reload", "reload"], ["out", "out"], ["findb", "findB"], ["nohint", "noHint"], ["hello", "hello"]].forEach(function (x) { $(x[0]).textContent = T(x[1]); });
+    $("scan").textContent = "📷 " + T("scan"); $("start").textContent = "▶ " + T("start");
     document.querySelectorAll(".lang").forEach(function (s) { s.value = lang; });
     $("how").textContent = "";
     $("bell").textContent = T(bell() ? "bellOn" : "bellOff"); $("bell").setAttribute("aria-pressed", String(bell()));
@@ -507,14 +544,15 @@
     f.textContent = (offline ? T("offline") + (when ? " · " : "") : "") + (when ? T(m > 45 ? "old" : "fresh", when) : "");
     f.className = offline || m > 45 ? "old" : "";
     $("tabs").hidden = !me; $("sum").hidden = $("goal").hidden = !me;
+    $("hello").hidden = !me; $("bshop").textContent = me && me.shop || T("title");
     if (!me) { $("pwork").hidden = $("pmine").hidden = $("pcash").hidden = true; $("av").textContent = ""; $("name").textContent = T("title"); $("kind").textContent = ""; return; }
     $("name").textContent = me.name; $("av").textContent = (String(me.name).trim().charAt(0) || "?").toUpperCase();
-    $("kind").textContent = me.kinds.map(function (k) { return WORDS[lang].kinds[k]; }).join(" + ") + " · " + me.shop;
+    $("kind").textContent = me.kinds.map(function (k) { return WORDS[lang].kinds[k]; }).join(" · ");
     $("daybox").hidden = !hasDay();
     if (hasDay()) { var b = $("day"); b.max = day(); b.min = P.add(day(), -62); if (!b.value || document.activeElement !== b && b.value > b.max) b.value = day(); }
     if (!$("qty").value) $("qty").value = "1";
     $("scan").hidden = !canScan();
-    tabs(); kinds(); head(); left(); going(); finq(); todo(); mine(); cash();
+    tabs(); kinds(); head(); left(); going(); sentq(); finq(); todo(); mine(); cash();
   }
   function login(msg) {
     $("app").hidden = true; $("login").hidden = false; fresh = {}; tab = "work"; olist = ""; $("wq").value = ""; $("sum").textContent = $("goal").textContent = $("pcash").textContent = $("about").textContent = $("mine").textContent = $("going").textContent = $("todo").textContent = $("had").textContent = "";
@@ -550,6 +588,7 @@
   $("add").addEventListener("submit", add);
   $("no").oninput = $("qty").oninput = function () { sure = ""; left(); };
   $("scan").onclick = scan;
+  $("findb").onclick = function () { var n = typed().no; if (!(n > 0)) { bad(T("typeNo")); $("no").focus(); return; } sure = ""; left(); ($("about").hidden ? $("left") : $("about")).scrollIntoView({ block: "nearest" }); };
   $("wq").oninput = function () { mine(); };
   $("fd").onchange = function () { if (this.value) { fday = this.value; mine(); } };
   $("fm").onchange = function () { fmonth = this.value; mine(); };
