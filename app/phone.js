@@ -1,6 +1,7 @@
 /* Active – what the two phone pages (the owner's /admin/ and the workers' /w/) have in common: the link and the sign-in, reading the
    shop's own Firebase, and the list of changes sent to the shop. A change is only a request (cmd/{id}); the owner's PC checks and saves it.
-   o = { ns: where this page keeps its things, par: the link's letter, mark: its first word, src: 'adm' | 'wrk', onQueue: called when the list changes } */
+   o = { ns: where this page keeps its things, par: the link's letter, mark: its first word, src: 'adm' | 'wrk', onQueue: called when the list changes,
+         each: what is kept for every link by itself – several links on one device, each with its own sign-in } */
 window.ActivePhone = function (o) {
   "use strict";
   var P = {};
@@ -9,8 +10,18 @@ window.ActivePhone = function (o) {
   // ---------------------------------------------------------------- what the phone keeps
   var mem = {};   // when the browser keeps nothing (private window)
   var LS = function () { return window.localStorage; }, SS = function () { return window.sessionStorage; };
-  function keep(store, k, v) { k = o.ns + "." + k; try { if (v == null) store().removeItem(k); else store().setItem(k, v); } catch (e) { mem[k] = v; } }
-  function kept(store, k) { k = o.ns + "." + k; try { var v = store().getItem(k); return v == null ? (mem[k] || null) : v; } catch (e) { return mem[k] || null; } }
+  var each = o.each ? ["rt", "uid", "q"].concat(o.each) : [], slot = "";   // slot: the link that is open now
+  function key(k) { return o.ns + "." + k + (slot && each.indexOf(k) >= 0 ? "@" + slot : ""); }
+  function keep(store, k, v) {
+    var n = key(k);
+    if (v == null) { delete mem[n]; try { store().removeItem(n); } catch (e) { } return; }
+    try { store().setItem(n, v); delete mem[n]; }
+    catch (e) {   // full: the open orders are only a copy, the sign-in is not
+      try { if (k !== "open") { store().removeItem(key("open")); store().setItem(n, v); delete mem[n]; return; } } catch (e2) { }
+      mem[n] = v;
+    }
+  }
+  function kept(store, k) { k = key(k); try { var v = store().getItem(k); return v == null ? (mem[k] || null) : v; } catch (e) { return mem[k] || null; } }
   P.keep = function (k, v) { keep(LS, k, v); };
   P.kept = function (k) { return kept(LS, k); };
 
@@ -97,18 +108,33 @@ window.ActivePhone = function (o) {
   var cfg = null, tok = null, until = 0;
   P.ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   P.standalone = function () { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; };
+  // what a link says: [mark, project, key, e-mail, name]; null = not a whole link
+  function parts(raw) {
+    try {
+      var b = raw.replace(/-/g, "+").replace(/_/g, "/"), bin = atob(b + "===".slice((b.length + 3) % 4)), p;
+      try { p = new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })).split("|"); } catch (e) { p = bin.split("|"); }
+      return (p.length !== 4 && p.length !== 5) || p[0] !== o.mark || !/^[a-z0-9\-]{4,40}$/.test(p[1]) || !/^[A-Za-z0-9_\-]{20,80}$/.test(p[2]) || p[3].indexOf("@") < 1 ? null : p;
+    } catch (e) { return null; }
+  }
+  function slotOf(p) { return p[3].split("@")[0]; }   // every link has an account of its own
   P.readLink = function () {
     var m = new RegExp("[#&]" + o.par + "=([A-Za-z0-9_\\-]+)").exec(location.hash || ""), raw = m ? m[1] : P.kept("link");
     cfg = P.cfg = null;
     if (!raw) return null;
     try {
-      var b = raw.replace(/-/g, "+").replace(/_/g, "/"), bin = atob(b + "===".slice((b.length + 3) % 4)), p;
-      try { p = new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })).split("|"); } catch (e) { p = bin.split("|"); }
-      if ((p.length !== 4 && p.length !== 5) || p[0] !== o.mark || !/^[a-z0-9\-]{4,40}$/.test(p[1]) || !/^[A-Za-z0-9_\-]{20,80}$/.test(p[2]) || p[3].indexOf("@") < 1) return null;
-      if (m && P.kept("link") !== raw) {   // another link: its own sign-in, nothing of the old one stays
-        ["rt", "uid", "q"].concat(o.mine || []).forEach(function (k) { keep(LS, k, null); }); keep(SS, "rt", null);
-        P.keep("link", raw);
-      }
+      var p = parts(raw), was = P.kept("link");
+      if (!p) return null;
+      if (o.each) {   // every link keeps its own sign-in on this device until that link is stopped
+        slot = "";
+        if (!P.kept("many")) {   // before: one sign-in for the whole device – it belongs to the link opened last
+          var pw = was && parts(was), had = each.map(function (k) { return P.kept(k); });
+          each.forEach(function (k) { keep(LS, k, null); });
+          if (pw) { slot = slotOf(pw); each.forEach(function (k, i) { if (had[i] != null) keep(LS, k, had[i]); }); }
+          P.keep("many", "1");
+        }
+        slot = slotOf(p);
+      } else if (m && was !== raw) { ["rt", "uid", "q"].forEach(function (k) { keep(LS, k, null); }); keep(SS, "rt", null); }   // another link: its own sign-in, nothing of the old one stays
+      if (m && was !== raw) P.keep("link", raw);
       // iPhone: "Add to Home Screen" keeps the address as it is now – with the link in it
       if (!m && P.ios) try { history.replaceState(null, "", "#" + o.par + "=" + raw); } catch (e) { }
       cfg = P.cfg = { project: p[1], key: p[2], email: p[3], name: (p[4] || "").slice(0, 40) };
@@ -117,7 +143,7 @@ window.ActivePhone = function (o) {
   };
   P.signedIn = function () { return !!(kept(LS, "rt") || kept(SS, "rt")); };
 
-  function Fail(code, text) { this.code = code; this.text = String(text || ""); }
+  function Fail(code, text) { this.code = code; this.text = String(text || ""); }   // dead: Firebase has ended this sign-in, only the PIN / password helps
   async function call(url, opt) {
     var r, j = null;
     try { r = await fetch(url, opt); } catch (e) { throw new Fail(0, ""); }
@@ -138,11 +164,11 @@ window.ActivePhone = function (o) {
   async function token() {
     if (tok && Date.now() < until) return tok;
     var rt = kept(LS, "rt") || kept(SS, "rt"), r;
-    if (!rt) throw new Fail(401, "");
+    if (!rt) { r = new Fail(401, ""); r.dead = true; throw r; }
     try {
       r = await call("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(cfg.key),
         { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt) });
-    } catch (e) { if (e.code === 400 || e.code === 403) e.code = 401; throw e; }
+    } catch (e) { if (e.code === 400 && /TOKEN|USER_|GRANT|CREDENTIAL/.test(e.text)) { e.code = 401; e.dead = true; } throw e; }   // anything else is for the moment: the sign-in stays
     tok = r.id_token; until = Date.now() + (+r.expires_in - 120) * 1000;
     if (r.user_id) P.keep("uid", r.user_id);
     keep(kept(LS, "rt") ? LS : SS, "rt", r.refresh_token);
@@ -194,7 +220,7 @@ window.ActivePhone = function (o) {
   var busy = false, again = false, asked = 0;
   async function flush(force) {
     if (busy) { again = true; return; }
-    if (!cfg || !P.signedIn()) return;
+    if (!cfg || !P.signedIn() || P.hold) return;   // hold: the shop refuses this link now, what waits goes on waiting
     busy = true;
     var changed = false, finished = false;
     try {
@@ -224,7 +250,7 @@ window.ActivePhone = function (o) {
           }
         }
       } while (again);
-    } catch (e4) { if (e4.code === 401 && o.onOut) { busy = false; o.onOut(); return; } }
+    } catch (e4) { if (e4.code === 401 && e4.dead && o.onOut) { busy = false; o.onOut(); return; } }
     busy = false;
     // a saved one is shown for half a minute, a refused one until it is closed
     var all = load(), left = all.filter(function (y) { return y.st !== "done" || Date.now() - (y.e || 0) < 30000; });

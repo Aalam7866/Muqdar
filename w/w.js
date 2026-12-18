@@ -3,14 +3,14 @@
    The link: /w/#w=base64url("W1|project|apiKey|account|name") (older links: no name) – the part after # never goes to a server. */
 (function () {
   "use strict";
-  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", mine: ["me", "open", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); sentq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
+  var P = window.ActivePhone({ ns: "wrk", par: "w", mark: "W1", src: "wrk", each: ["me", "seen", "kind", "who"], onQueue: function (finished) { strip(); if (me) { tabs(); left(); going(); sentq(); todo(); } if (finished) load(); }, onOut: function () { out(); }, onInstall: function () { installBtn(); } });
   var $ = P.$, el = P.el, frag = P.frag, ltr = P.ltr, btn = P.btn, num = P.num, show = P.show;
 
   // ---------------------------------------------------------------- words
   var NAMES = { en: "English", ar: "العربية", ur: "اردو", hi: "हिन्दी" };
   var WORDS = {
     en: {
-      title: "My work", pin: "PIN (6 digits)", enter: "Open", wrong: "Wrong PIN.", many: "Too many tries. Wait a little, then try again.", stopped: "This link was stopped. Ask the shop for a new one.", offline: "No internet", bad: "The link is not complete. Open the whole link the shop sent you.",
+      title: "My work", pin: "PIN (6 digits)", enter: "Open", wrong: "Wrong PIN.", many: "Too many tries. Wait a little, then try again.", stopped: "This link was stopped. Open the newest link from the shop, or ask for a new one.", offline: "No internet", bad: "The link is not complete. Open the whole link the shop sent you.",
       no: "Order number", qty: "Pieces", day: "Day of the work", fit: "Fitting piece finished too", save: "Save", anyway: "Send anyway", leftIs: "Left on this order: {n}", none: "This order is not in the open list.", over: "Only {n} left on this order.", typeNo: "Type the order number.", typeQty: "Type the pieces (a half is 0.5).",
       wait: "waiting for internet", sent: "sent, the shop has not answered yet", done: "Saved", not: "Not saved", today: "Today", empty: "Nothing yet.", undo: "Take off", undoAsk: "Take off a wrong entry", ok: "Take off", back: "Back", days: "Last days", months: "By month", month: "Month", orders: "Orders", alts: "Alterations", pay: "My pay",
       install: "Install the app", ios: "Press Share in Safari, then “Add to Home Screen”.", menu: "In the browser's menu (⋮) choose “Install app” or “Add to Home screen”.", reload: "Refresh", out: "Sign out", fresh: "From the shop: {t}", old: "From the shop: {t} – the shop's PC may be off", number: "Type a correct number.", pcs: "pcs",
@@ -22,7 +22,7 @@
       codes: { season: "Choose summer or winter.", sleft: "Only {n} left of this season.", off: "This link was stopped.", order: "Order not found or cancelled.", left: "Only {n} left on this order.", qty: "The pieces are not right.", day: "That day is not allowed.", fit: "No fitting piece is open on this order.", kind: "Your kind of work is not chosen. Tell the shop.", old: "Too old. Tell the shop.", gone: "This work was not found.", rules: "The shop's settings are not ready. Tell the shop.", error: "Something went wrong. Tell the shop." }
     },
     ar: {
-      title: "عملي", pin: "الرقم السري (6 أرقام)", enter: "دخول", wrong: "الرقم السري غير صحيح.", many: "محاولات كثيرة. انتظر قليلاً ثم حاول.", stopped: "هذا الرابط موقوف. اطلب رابطاً جديداً من المحل.", offline: "لا يوجد إنترنت", bad: "الرابط ناقص. افتح الرابط كاملاً كما أرسله المحل.",
+      title: "عملي", pin: "الرقم السري (6 أرقام)", enter: "دخول", wrong: "الرقم السري غير صحيح.", many: "محاولات كثيرة. انتظر قليلاً ثم حاول.", stopped: "هذا الرابط موقوف. افتح آخر رابط أرسله المحل، أو اطلب رابطاً جديداً.", offline: "لا يوجد إنترنت", bad: "الرابط ناقص. افتح الرابط كاملاً كما أرسله المحل.",
       no: "رقم الطلب", qty: "عدد القطع", day: "يوم العمل", fit: "البروفة جاهزة أيضاً", save: "حفظ", anyway: "أرسل على أي حال", leftIs: "المتبقي في هذا الطلب: {n}", none: "هذا الطلب ليس في القائمة المفتوحة.", over: "المتبقي في هذا الطلب {n} فقط.", typeNo: "اكتب رقم الطلب.", typeQty: "اكتب عدد القطع (النصف 0.5).",
       wait: "بانتظار الإنترنت", sent: "أُرسل، والمحل لم يرد بعد", done: "تم الحفظ", not: "لم يُحفظ", today: "اليوم", empty: "لا يوجد شيء بعد.", undo: "حذف", undoAsk: "حذف إدخال خاطئ", ok: "حذف", back: "رجوع", days: "الأيام الأخيرة", months: "حسب الشهر", month: "الشهر", orders: "الطلبات", alts: "التعديلات", pay: "راتبي",
       install: "تثبيت التطبيق", ios: "اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».", menu: "من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", reload: "تحديث", out: "خروج", fresh: "من المحل: {t}", old: "من المحل: {t} – قد يكون جهاز المحل مغلقاً", number: "اكتب رقماً صحيحاً.", pcs: "قطعة",
@@ -34,7 +34,7 @@
       codes: { season: "اختر صيفي أو شتوي.", sleft: "المتبقي من هذا الموسم {n} فقط.", off: "هذا الرابط موقوف.", order: "الطلب غير موجود أو ملغي.", left: "المتبقي في هذا الطلب {n} فقط.", qty: "عدد القطع غير صحيح.", day: "هذا اليوم غير مسموح.", fit: "لا توجد بروفة مطلوبة لهذا الطلب.", kind: "لم يُحدد نوع عملك. كلّم المحل.", old: "قديم. كلّم المحل.", gone: "لم يُعثر على هذا العمل.", rules: "إعدادات المحل غير جاهزة. كلّم المحل.", error: "حدث خطأ. كلّم المحل." }
     },
     ur: {
-      title: "میرا کام", pin: "PIN (6 ہندسے)", enter: "کھولیں", wrong: "PIN غلط ہے۔", many: "بہت زیادہ کوششیں۔ تھوڑا انتظار کریں، پھر کوشش کریں۔", stopped: "یہ لنک بند ہے۔ دکان سے نیا لنک لیں۔", offline: "انٹرنیٹ نہیں ہے", bad: "لنک پورا نہیں ہے۔ دکان کا بھیجا ہوا پورا لنک کھولیں۔",
+      title: "میرا کام", pin: "PIN (6 ہندسے)", enter: "کھولیں", wrong: "PIN غلط ہے۔", many: "بہت زیادہ کوششیں۔ تھوڑا انتظار کریں، پھر کوشش کریں۔", stopped: "یہ لنک بند ہے۔ دکان کا بھیجا ہوا سب سے نیا لنک کھولیں، یا نیا لنک لیں۔", offline: "انٹرنیٹ نہیں ہے", bad: "لنک پورا نہیں ہے۔ دکان کا بھیجا ہوا پورا لنک کھولیں۔",
       no: "آرڈر نمبر", qty: "تعداد", day: "کام کا دن", fit: "ٹرائی والا پیس بھی تیار", save: "محفوظ کریں", anyway: "پھر بھی بھیجیں", leftIs: "اس آرڈر میں باقی: {n}", none: "یہ آرڈر کھلی فہرست میں نہیں ہے۔", over: "اس آرڈر میں صرف {n} باقی ہیں۔", typeNo: "آرڈر نمبر لکھیں۔", typeQty: "تعداد لکھیں (آدھا = 0.5)۔",
       wait: "انٹرنیٹ کا انتظار", sent: "بھیج دیا، دکان کا جواب ابھی نہیں آیا", done: "محفوظ ہو گیا", not: "محفوظ نہیں ہوا", today: "آج", empty: "ابھی کچھ نہیں۔", undo: "ہٹائیں", undoAsk: "غلط اندراج ہٹائیں", ok: "ہٹائیں", back: "واپس", days: "پچھلے دن", months: "مہینے کے حساب سے", month: "مہینہ", orders: "آرڈر", alts: "آلٹریشن", pay: "میری تنخواہ",
       install: "ایپ انسٹال کریں", ios: "Safari میں Share دبائیں، پھر “Add to Home Screen”۔", menu: "براؤزر کے مینو (⋮) میں “Install app” یا “Add to Home screen” چنیں۔", reload: "تازہ کریں", out: "باہر نکلیں", fresh: "دکان سے: {t}", old: "دکان سے: {t} – شاید دکان کا کمپیوٹر بند ہے", number: "صحیح نمبر لکھیں۔", pcs: "پیس",
@@ -46,7 +46,7 @@
       codes: { season: "گرمی یا سردی والا چنیں۔", sleft: "اس موسم کے صرف {n} باقی ہیں۔", off: "یہ لنک بند ہے۔", order: "آرڈر نہیں ملا یا منسوخ ہے۔", left: "اس آرڈر میں صرف {n} باقی ہیں۔", qty: "تعداد صحیح نہیں۔", day: "اس دن کی اجازت نہیں۔", fit: "اس آرڈر میں ٹرائی والا پیس نہیں ہے۔", kind: "آپ کا کام نہیں چنا گیا۔ دکان کو بتائیں۔", old: "پرانا ہے۔ دکان کو بتائیں۔", gone: "یہ کام نہیں ملا۔", rules: "دکان کی سیٹنگ تیار نہیں۔ دکان کو بتائیں۔", error: "کچھ غلط ہوا۔ دکان کو بتائیں۔" }
     },
     hi: {
-      title: "मेरा काम", pin: "PIN (6 अंक)", enter: "खोलें", wrong: "PIN गलत है।", many: "बहुत ज़्यादा कोशिशें। थोड़ा रुकें, फिर कोशिश करें।", stopped: "यह लिंक बंद है। दुकान से नया लिंक लें।", offline: "इंटरनेट नहीं है", bad: "लिंक पूरा नहीं है। दुकान का भेजा पूरा लिंक खोलें।",
+      title: "मेरा काम", pin: "PIN (6 अंक)", enter: "खोलें", wrong: "PIN गलत है।", many: "बहुत ज़्यादा कोशिशें। थोड़ा रुकें, फिर कोशिश करें।", stopped: "यह लिंक बंद है। दुकान का भेजा सबसे नया लिंक खोलें, या नया लिंक लें।", offline: "इंटरनेट नहीं है", bad: "लिंक पूरा नहीं है। दुकान का भेजा पूरा लिंक खोलें।",
       no: "ऑर्डर नंबर", qty: "पीस", day: "काम का दिन", fit: "ट्रायल वाला पीस भी तैयार", save: "सेव करें", anyway: "फिर भी भेजें", leftIs: "इस ऑर्डर में बाकी: {n}", none: "यह ऑर्डर खुली लिस्ट में नहीं है।", over: "इस ऑर्डर में सिर्फ {n} बाकी हैं।", typeNo: "ऑर्डर नंबर लिखें।", typeQty: "पीस लिखें (आधा = 0.5)।",
       wait: "इंटरनेट का इंतज़ार", sent: "भेज दिया, दुकान का जवाब अभी नहीं आया", done: "सेव हो गया", not: "सेव नहीं हुआ", today: "आज", empty: "अभी कुछ नहीं।", undo: "हटाएँ", undoAsk: "गलत एंट्री हटाएँ", ok: "हटाएँ", back: "वापस", days: "पिछले दिन", months: "महीने के हिसाब से", month: "महीना", orders: "ऑर्डर", alts: "अल्टरेशन", pay: "मेरी तनख्वाह",
       install: "ऐप इंस्टॉल करें", ios: "Safari में Share दबाएँ, फिर “Add to Home Screen”।", menu: "ब्राउज़र के मेन्यू (⋮) में “Install app” या “Add to Home screen” चुनें।", reload: "ताज़ा करें", out: "बाहर निकलें", fresh: "दुकान से: {t}", old: "दुकान से: {t} – शायद दुकान का कंप्यूटर बंद है", number: "सही नंबर लिखें।", pcs: "पीस",
@@ -61,6 +61,7 @@
   // words added with the old website's worker page (his month, all open orders, why an order waits, the right day)
   var MORE = {
     hello: ["Hello,", "أهلاً،", "سلام،", "नमस्ते,"], tWork: ["Work", "العمل", "کام", "काम"], tMine: ["My work", "حسابي", "میرا کام", "मेरा काम"], tCash: ["Deductions & paid", "الخصم والمدفوع", "کٹوتی اور ادائیگی", "कटौती और भुगतान"],
+    again: ["Try again", "حاول مرة أخرى", "دوبارہ کوشش کریں", "फिर कोशिश करें"],
     myOrders: ["My orders", "طلباتي", "میرے آرڈر", "मेरे ऑर्डर"], sewEnd: ["Stitching done – add to my account", "انتهت الخياطة – أضف لحسابي", "سلائی مکمل – میرے حساب میں ڈالیں", "सिलाई पूरी – मेरे खाते में जोड़ें"],
     stCut: ["Cut", "قص", "کٹائی", "कटाई"], stSew: ["Stitch", "خياطة", "سلائی", "सिलाई"], stBtn: ["Buttons", "زرار", "بٹن", "बटन"], stBot: ["Bottom", "الذيل", "دامن", "बॉटम"],
     sewFin: ["Stitching & finishing", "الخياطة والتفنيش", "سلائی اور فنشنگ", "सिलाई और फ़िनिशिंग"],
@@ -128,14 +129,21 @@
       P.keep("me", JSON.stringify({ v: me, at: at })); P.keep("open", JSON.stringify(open));
       if (me && me.name) P.keep("who", JSON.stringify({ n: String(me.name).slice(0, 40), s: String(me.shop || "").slice(0, 60) }));   // stays after sign-out: the PIN screen shows it
       offline = false;
+      if (halted) { halted = P.hold = false; $("login").hidden = true; $("app").hidden = false; P.flush(true); }
     } catch (e) {
-      if (e.code === 401) { loading = false; out(); return; }
-      if (e.code === 403 || e.code === 404) { loading = false; out(T("stopped")); return; }
+      loading = false;
+      if (e.code === 401 && e.dead) { out(); return; }
+      if (e.code === 403 || e.code === 404) { halt(); return; }
+      if (halted) return;
       offline = true;
     }
     loading = false;
     draw();
   }
+  // the shop's Firebase refuses this link: stopped (a newer link was made), or only for the moment. His numbers go off the screen and the phone,
+  // the sign-in stays: it is tried again by itself, and the PIN is never asked twice for the same link
+  var halted = false;
+  function halt() { halted = P.hold = true; me = open = null; at = ""; P.keep("me", null); P.keep("open", null); login(T("stopped")); }
   function day() { return P.today(5); }   // the shop's day runs 05:00 → 05:00
   function hasDay() { return me && (kind() === "HINGE" || kind() === "EMBROIDERY"); }
   function orderRow(no) { return (open || []).filter(function (r) { return r[0] === no; })[0]; }
@@ -573,7 +581,7 @@
   function words() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" || lang === "ur" ? "rtl" : "ltr";
-    [["ltitle", "title"], ["lpin", "pin"], ["lgo", "enter"], ["tno", "no"], ["tqty", "qty"], ["tday", "day"], ["tfit", "fit"], ["reload", "reload"], ["out", "out"], ["findb", "findB"], ["nohint", "noHint"], ["hello", "hello"]].forEach(function (x) { $(x[0]).textContent = T(x[1]); });
+    [["ltitle", "title"], ["lpin", "pin"], ["lgo", "enter"], ["lagain", "again"], ["tno", "no"], ["tqty", "qty"], ["tday", "day"], ["tfit", "fit"], ["reload", "reload"], ["out", "out"], ["findb", "findB"], ["nohint", "noHint"], ["hello", "hello"]].forEach(function (x) { $(x[0]).textContent = T(x[1]); });
     $("scan").textContent = "📷 " + T("scan"); $("start").textContent = "▶ " + T("start");
     document.querySelectorAll(".lang").forEach(function (s) { s.value = lang; });
     $("how").textContent = "";
@@ -603,8 +611,8 @@
     $("app").hidden = true; $("login").hidden = false; fresh = {}; tab = "work"; olist = ""; $("wq").value = ""; $("sum").textContent = $("goal").textContent = $("pcash").textContent = $("about").textContent = $("mine").textContent = $("going").textContent = $("todo").textContent = $("had").textContent = "";
     words();
     $("lerr").hidden = !msg; $("lerr").textContent = msg || "";
-    $("lform").hidden = !P.cfg;
-    if (P.cfg) { $("lname").value = P.cfg.email; $("pin").focus(); }
+    $("lform").hidden = !P.cfg || halted; $("lagain").hidden = !halted;
+    if (P.cfg && !halted) { $("lname").value = P.cfg.email; $("pin").focus(); }
     who();
   }
   // whose link this is: the name in the link (new links), else the one kept from his last sign-in on this phone
@@ -614,13 +622,13 @@
     $("lwho").hidden = !P.cfg || !name;
     $("lwname").textContent = name; $("lwshop").textContent = shop; $("lav").textContent = (String(name).trim().charAt(0) || "?").toUpperCase();
   }
-  function out(msg) { P.signOut(); me = open = null; at = ""; P.keep("me", null); P.keep("open", null); login(msg); }
+  function out(msg) { halted = P.hold = false; P.signOut(); me = open = null; at = ""; P.keep("me", null); P.keep("open", null); login(msg); }
   function enter() { $("login").hidden = true; $("app").hidden = false; kept(); draw(); load(); P.flush(true); }
 
   // ---------------------------------------------------------------- start
   document.querySelectorAll(".lang").forEach(function (s) {
     Object.keys(NAMES).forEach(function (k) { var x = el("option", "", NAMES[k]); x.value = k; s.appendChild(x); });
-    s.onchange = function () { lang = this.value; P.keep("lang", lang); if ($("app").hidden) login(P.cfg ? "" : T("bad")); else draw(); };
+    s.onchange = function () { lang = this.value; P.keep("lang", lang); if ($("app").hidden) login(!P.cfg ? T("bad") : halted ? T("stopped") : ""); else draw(); };
   });
   $("lform").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -630,6 +638,7 @@
     catch (x) { var w = P.why(x); $("lerr").textContent = w ? T(w) : "Firebase " + x.code + " " + x.text; $("lerr").hidden = false; }
     b.disabled = false;
   });
+  $("lagain").onclick = function () { load(); };
   $("add").addEventListener("submit", add);
   $("no").oninput = $("qty").oninput = function () { sure = ""; left(); };
   $("scan").onclick = scan;
@@ -648,7 +657,7 @@
   if (!P.readLink()) login(T("bad"));
   else if (P.signedIn()) enter();
   else login();
-  function quiet() { return document.hidden || P.asking() || $("app").hidden; }
+  function quiet() { return document.hidden || P.asking() || ($("app").hidden && !halted); }
   // with the sound on it goes on looking while another app is in front (as long as the phone lets it)
   setInterval(function () { if (!quiet() || (document.hidden && bell() && me && !$("app").hidden)) load(); }, 60000);
   document.addEventListener("visibilitychange", function () { if (!quiet()) { load(); P.flush(true); } });
