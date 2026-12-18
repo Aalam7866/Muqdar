@@ -84,7 +84,8 @@
   // the steps after stitching (WorkLink.Flow): bottom cutting once stitched (and the buttons / embroidery done), the tailor's finishing after it = ready
   function need(r, k) { return k === "BOTTOM" ? r[3] - Math.max(0, r[BOT] || 0) : k === "FINISH" ? r[3] - (r[FIN] || 0) : r[LEFT[k]] || 0; }
   var START = ["CUT", "STITCH", "HINGE", "EMBROIDERY"];   // WorkNow.CanStart
-  function rate(k) { return me && me.rates && me.plan && me.plan[0] === "P" ? +me.rates[k] || 0 : 0; }
+  // what a piece of this kind brings him: the PC sends 0 for work that is in his salary (one worker can have both)
+  function rate(k) { return me && me.rates && me.plan ? +me.rates[k] || 0 : 0; }
   function sar(v) { return frag(num(v), " " + T("sar")); }
   function label(no) { var r = orderRow(no); return "#" + (r && r[SHOP] ? r[SHOP] + "-" : "") + no; }   // an order booked at another branch: B2-1250
   function kind() { var k = P.kept("kind"); return me.kinds.indexOf(k) >= 0 ? k : me.kinds[0]; }   // which of his kinds of work he is looking at
@@ -146,7 +147,7 @@
     if (se) ["S", "W"].forEach(function (k) { var b = btn(T(k) + " (" + P.txt(se[k]) + ")", "chip", function () { season = k; left(); }); b.setAttribute("aria-pressed", String(season === k)); b.disabled = se[k] <= 0; sb.appendChild(b); });
     if (se && se.S > 0 && se.W > 0) { var bb = btn(T("both"), "chip", function () { season = "B"; two = { S: Math.floor(se.S), W: Math.floor(se.W) }; left(); }); bb.setAttribute("aria-pressed", String(season === "B")); sb.appendChild(bb); } else if (season === "B") season = "";
     twoBox(se);
-    var rt = rate(kind()), pr = $("price"), q = season === "B" ? two.S + two.W : t.q; pr.hidden = !me || !me.rates || !me.plan || me.plan[0] !== "P" || !(q > 0); pr.textContent = "";
+    var rt = rate(kind()), pr = $("price"), q = season === "B" ? two.S + two.W : t.q; pr.hidden = !me || !me.rates || !me.plan || (me.plan[0] !== "P" && !rt) || !(q > 0);   // salary work: no price pr.textContent = "";
     if (!pr.hidden) pr.appendChild(kind() === "FINISH" ? frag(T("noPay")) : rt ? frag(num(q), " × ", num(rt), " = ", sar(q * rt)) : frag(T("noRate")));
     $("start").hidden = !me || START.indexOf(kind()) < 0;
     $("fitbox").hidden = !can; if (!can) $("fit").checked = false;
@@ -300,7 +301,7 @@
     if (x) ["S", "W"].forEach(function (k, i) { if (x[i] > 0) tags.appendChild(el("span", "pill " + k, ico[k] + T(k) + " ", num(x[i]), x.length > 2 ? frag(" · ✂ ", ltr(P.txt(x[2 + i]) + "/" + P.txt(x[i]))) : null)); });
     tags.appendChild(el("span", "pill mine", "🧵 " + T("mine2") + " ", n[2] ? ico[n[2]] + T(n[2]) + " " : "", num(n[3])));
     var money = 0, pl = me.plan;
-    if (pl && pl[0] === "P") money = rate("STITCH") * n[3];
+    if (pl && (pl[0] === "P" || rate("STITCH") > 0)) money = rate("STITCH") * n[3];
     else if (pl && pl[0] === "T" && pl[2] > 0 && pl[3] > 0) { var pcs = monthPcs(); money = (Math.max(0, pcs + n[3] - pl[2]) - Math.max(0, pcs - pl[2])) * pl[3]; }   // only the pieces past the target bring extra
     var about = [or && or[WHO] ? or[WHO] : "", or ? frag(num(or[3]), " " + T("pcs")) : "", frag(num(n[3]), " " + T("pcs")), money > 0 ? el("b", "", sar(money)) : ""].filter(Boolean), line = el("div", "tl3");
     about.forEach(function (p, i) { if (i) line.appendChild(document.createTextNode(" · ")); line.appendChild(typeof p === "string" ? el("span", "who", p) : p); });
