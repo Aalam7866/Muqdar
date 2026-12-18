@@ -61,6 +61,7 @@
   // words added with the old website's worker page (his month, all open orders, why an order waits, the right day)
   var MORE = {
     hello: ["Hello,", "أهلاً،", "سلام،", "नमस्ते,"], tWork: ["Work", "العمل", "کام", "काम"], tMine: ["My work", "حسابي", "میرا کام", "मेरा काम"], tCash: ["Deductions & paid", "الخصم والمدفوع", "کٹوتی اور ادائیگی", "कटौती और भुगतान"],
+    sewFin: ["Stitching & finishing", "الخياطة والتفنيش", "سلائی اور فنشنگ", "सिलाई और फ़िनिशिंग"],
     forYou: ["{n} pcs for you", "{n} قطعة لك", "آپ کے لیے {n} پیس", "आपके लिए {n} पीस"], waitW: ["waiting", "بالانتظار", "انتظار میں", "इंतज़ार में"], dueW: ["Due:", "التسليم:", "ڈیلیوری:", "डिलीवरी:"], fitP: ["Fitting piece", "بروفة", "ٹرائی پیس", "ट्रायल पीस"],
     findB: ["🔍 Find", "🔍 بحث", "🔍 تلاش", "🔍 खोजें"], noHint: ["Type the order number from the paper, or scan its barcode.", "اكتب رقم الطلب من الورقة، أو امسح الباركود.", "کاغذ سے آرڈر نمبر لکھیں، یا بارکوڈ سکین کریں۔", "कागज़ से ऑर्डर नंबर लिखें, या बारकोड स्कैन करें।"],
     sentT: ["Finished – waiting for the shop", "انتهى – بانتظار المحل", "مکمل – دکان کا انتظار", "पूरा – दुकान का इंतज़ार"], cutDone: ["Cutting done – add to my account", "انتهى القص – أضف لحسابي", "کٹائی مکمل – میرے حساب میں ڈالیں", "कटाई पूरी – मेरे खाते में जोड़ें"],
@@ -106,7 +107,11 @@
   function rate(k) { return me && me.rates && me.plan ? +me.rates[k] || 0 : 0; }
   function sar(v) { return frag(num(v), " " + T("sar")); }
   function label(no) { var r = orderRow(no); return "#" + (r && r[SHOP] ? r[SHOP] + "-" : "") + no; }   // an order booked at another branch: B2-1250
-  function kind() { var k = P.kept("kind"); return me.kinds.indexOf(k) >= 0 ? k : me.kinds[0]; }   // which of his kinds of work he is looking at
+  // a tailor who also finishes: one tab "Stitching & finishing" (his stitching, with the finishing card and his finishing entries)
+  function together() { return !!me && me.kinds.indexOf("STITCH") >= 0 && me.kinds.indexOf("FINISH") >= 0; }
+  function shownKinds() { return together() ? me.kinds.filter(function (k) { return k !== "FINISH"; }) : me.kinds; }
+  function kname(k) { return k === "STITCH" && together() ? T("sewFin") : WORDS[lang].kinds[k]; }
+  function kind() { var k = P.kept("kind"), ks = shownKinds(); return ks.indexOf(k) >= 0 ? k : ks[0]; }   // which of his kinds of work he is looking at
   function stats() { return me.stats[kind()] || { months: [], work: [] }; }
   function kept() {
     try { var m = JSON.parse(P.kept("me") || "null"); if (m && m.v.kinds) { me = m.v; at = m.at; } open = JSON.parse(P.kept("open") || "null"); } catch (e) { me = open = null; }
@@ -391,8 +396,8 @@
       function (v) { var x = { o: n[0], q: v.q, k: n[1], s: n[2], t: Date.now() }; if (v.fit) x.fit = 1; P.send("add", x, T("finish") + " #" + n[0] + " ×" + P.txt(v.q)); });
   }
   function kinds() {
-    var b = $("kinds"); b.hidden = !me || me.kinds.length < 2; b.textContent = "";
-    if (!b.hidden) me.kinds.forEach(function (k) { var c = btn(WORDS[lang].kinds[k], "chip", function () { P.keep("kind", k); sure = season = ""; shown = 8; draw(); }); c.setAttribute("aria-pressed", String(k === kind())); b.appendChild(c); });
+    var b = $("kinds"); b.hidden = !me || shownKinds().length < 2; b.textContent = "";
+    if (!b.hidden) shownKinds().forEach(function (k) { var c = btn(kname(k), "chip", function () { P.keep("kind", k); sure = season = ""; shown = 8; draw(); }); c.setAttribute("aria-pressed", String(k === kind())); b.appendChild(c); });
   }
 
   // the barcode of the order's paper, read by the camera (Chrome on Android; other phones have no reader: no button there)
@@ -427,7 +432,7 @@
   function parts(S, W) { return [S ? T("S") + " " + P.txt(S) : "", W ? T("W") + " " + P.txt(W) : ""].filter(Boolean).join(" · "); }
   function row(w, k) {   // [day, order, pieces, summer, winter, minutes, of them from this app]
     k = k || kind();
-    var r0 = orderRow(w[1]), rt = rate(k), more = [r0 && r0[WHO], parts(w[3], w[4]), w[5] ? T("took") + " " + span(w[5]) : ""].filter(Boolean).join(" · "), own = w[6] === undefined ? w[2] : w[6];
+    var r0 = orderRow(w[1]), rt = rate(k), more = [k === "FINISH" && together() ? "✓ " + T("finDone") : "", r0 && r0[WHO], parts(w[3], w[4]), w[5] ? T("took") + " " + span(w[5]) : ""].filter(Boolean).join(" · "), own = w[6] === undefined ? w[2] : w[6];
     var r = el("div", "row", el("b", "", ltr("#" + w[1])), el("span", "", num(w[2]), " " + T("pcs"), rt ? frag(" × ", num(rt), " = ", el("b", "", sar(w[2] * rt))) : null, more ? el("small", "m", el("br"), more) : null));
     if (own > 0 && w[0] >= P.add(day(), -(me.undo || 0))) {
       var b = btn(T("undo"), "", function () { undo(w[0], w[1], own, k); }); b.setAttribute("aria-label", T("undo") + " #" + w[1]); r.appendChild(b);
@@ -457,7 +462,8 @@
     var m = day().slice(0, 7), s = $("sum"), g = $("goal"), p = payOf(m), month = function (k) { return P.sum(((me.stats[k] || {}).months || []).filter(function (x) { return x[0] === m; }), function (x) { return x[1]; }); }, box = function (v, t, c) { return el("div", c || "", el("b", "", v), el("span", "", t)); };
     s.textContent = g.textContent = ""; s.hidden = false;
     var pcs = P.sum(counted(), month);
-    if (me.kinds.length > 1) me.kinds.slice(0, 3).forEach(function (k) { s.appendChild(box(num(month(k)), frag(WORDS[lang].kinds[k], rate(k) ? frag(" · ", sar(month(k) * rate(k))) : ""))); }); else s.appendChild(box(num(pcs), T("monthPcs")));
+    var ks = shownKinds(), fin = function (k) { return k === "STITCH" && together() ? " · ✓ " + T("finDone") + " " + P.txt(month("FINISH")) : ""; };
+    if (ks.length > 1) ks.slice(0, 3).forEach(function (k) { s.appendChild(box(num(month(k)), frag(kname(k), rate(k) ? frag(" · ", sar(month(k) * rate(k))) : "", fin(k)))); }); else s.appendChild(box(num(pcs), frag(T("monthPcs"), fin(ks[0]))));
     if (p) { s.appendChild(box(num(p[1] + p[2] + p[3] + p[4]), T("earned"))); s.appendChild(box(num(p[10]), T("toGet"), "get")); }
     s.style.gridTemplateColumns = "repeat(" + (s.children.length === 4 ? 2 : Math.min(3, s.children.length)) + ",minmax(0,1fr))";
     var pl = me.plan; g.hidden = !pl || pl[0] === "P"; if (g.hidden) return;
@@ -488,12 +494,16 @@
     var list = s.work.filter(function (w) { return fmode === "all" || (fmode === "day" ? w[0] === fday : w[0].slice(0, 7) === fmonth); }), days = [], pcs = fmode === "day" ? P.sum(list, function (w) { return w[2]; }) : P.sum(s.months, function (m) { return fmode === "all" || m[0] === fmonth ? m[1] : 0; }), rt = rate(kind()), p = fmode === "month" ? payOf(fmonth) : null, names = WORDS[lang].payRows;
     var c = el("section", "card", el("div", "big", num(pcs), el("span", "m", " " + T("pcs")))), sw = parts(P.sum(list, function (w) { return w[3]; }), P.sum(list, function (w) { return w[4]; })), min = P.sum(list, function (w) { return w[5]; });
     if (sw || min) c.appendChild(el("p", "m", [sw, min ? T("took") + " " + span(min) : ""].filter(Boolean).join(" · ")));
+    // stitching & finishing in one tab: his finishing of the same time, and those entries in the list (to take a wrong one off)
+    var fs = kind() === "STITCH" && together() ? me.stats.FINISH || { months: [], work: [] } : null, fl = fs ? fs.work.filter(function (w) { return fmode === "all" || (fmode === "day" ? w[0] === fday : w[0].slice(0, 7) === fmonth); }) : [];
+    if (fs) c.appendChild(el("p", "m", "✓ " + T("finDone") + ": ", num(fmode === "day" ? P.sum(fl, function (w) { return w[2]; }) : P.sum(fs.months, function (m) { return fmode === "all" || m[0] === fmonth ? m[1] : 0; })), " " + T("pcs")));
     if (p) { for (var i = 1; i <= 9; i++) if (p[i] && i !== 8) c.appendChild(tot(names[i - 1], frag(i >= 5 ? "− " : "", sar(p[i])), i >= 5 ? "bad" : "")); c.appendChild(tot(T("toGet"), sar(p[10]), "end")); }
     else if (rt) c.appendChild(tot(T("earned"), sar(pcs * rt), "end"));
     box.appendChild(c);
-    list.forEach(function (w) { if (days.indexOf(w[0]) < 0) days.push(w[0]); });
+    list.concat(fl).forEach(function (w) { if (days.indexOf(w[0]) < 0) days.push(w[0]); });
+    days.sort(function (a, b) { return b.localeCompare(a); });
     if (!days.length) box.appendChild(el("p", "m", T(pcs ? "old3" : "none2")));
-    else { var l = el("section", "card"); days.forEach(function (d) { var ws = list.filter(function (w) { return w[0] === d; }); l.appendChild(el("div", "dayh", el("span", "", d === day() ? T("today") + " " : "", show(d)), num(P.sum(ws, function (w) { return w[2]; })))); ws.forEach(function (w) { l.appendChild(row(w)); }); }); box.appendChild(l); }
+    else { var l = el("section", "card"); days.forEach(function (d) { var ws = list.filter(function (w) { return w[0] === d; }); l.appendChild(el("div", "dayh", el("span", "", d === day() ? T("today") + " " : "", show(d)), num(P.sum(ws, function (w) { return w[2]; })))); ws.forEach(function (w) { l.appendChild(row(w)); }); fl.filter(function (w) { return w[0] === d; }).forEach(function (w) { l.appendChild(row(w, "FINISH")); }); }); box.appendChild(l); }
     if (s.months.length) box.appendChild(el("section", "card", el("h2", "", T("months")), tbl([T("month"), T("qty"), T("S"), T("W"), T("orders"), T("alts")], s.months.map(function (m) { return [ym(m[0]), num(m[1]), num(m[5]), num(m[6]), num(m[2]), num(m[3])]; }))));
   }
   // what he got, his bonuses and deductions
@@ -547,7 +557,7 @@
     $("hello").hidden = !me; $("bshop").textContent = me && me.shop || T("title");
     if (!me) { $("pwork").hidden = $("pmine").hidden = $("pcash").hidden = true; $("av").textContent = ""; $("name").textContent = T("title"); $("kind").textContent = ""; return; }
     $("name").textContent = me.name; $("av").textContent = (String(me.name).trim().charAt(0) || "?").toUpperCase();
-    $("kind").textContent = me.kinds.map(function (k) { return WORDS[lang].kinds[k]; }).join(" · ");
+    $("kind").textContent = shownKinds().map(kname).join(" · ");
     $("daybox").hidden = !hasDay();
     if (hasDay()) { var b = $("day"); b.max = day(); b.min = P.add(day(), -62); if (!b.value || document.activeElement !== b && b.value > b.max) b.value = day(); }
     if (!$("qty").value) $("qty").value = "1";
